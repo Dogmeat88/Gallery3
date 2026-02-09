@@ -129,13 +129,61 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| *Populated during roadmap creation* | | |
+| TECH-01 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-02 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-03 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-04 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-05 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-06 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-07 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-08 | Phase 1: Foundation & Basic Display | Not Started |
+| TECH-09 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-01 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-02 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-03 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-06 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-07 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-09 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-10 | Phase 1: Foundation & Basic Display | Not Started |
+| CRSL-11 | Phase 1: Foundation & Basic Display | Not Started |
+| IMG-01 | Phase 2: Content Management | Not Started |
+| IMG-02 | Phase 2: Content Management | Not Started |
+| IMG-03 | Phase 2: Content Management | Not Started |
+| IMG-04 | Phase 2: Content Management | Not Started |
+| IMG-05 | Phase 2: Content Management | Not Started |
+| IMG-06 | Phase 2: Content Management | Not Started |
+| IMG-07 | Phase 2: Content Management | Not Started |
+| META-01 | Phase 2: Content Management | Not Started |
+| META-02 | Phase 2: Content Management | Not Started |
+| META-03 | Phase 2: Content Management | Not Started |
+| META-04 | Phase 2: Content Management | Not Started |
+| META-05 | Phase 2: Content Management | Not Started |
+| META-06 | Phase 2: Content Management | Not Started |
+| META-07 | Phase 2: Content Management | Not Started |
+| CRSL-08 | Phase 2: Content Management | Not Started |
+| SET-01 | Phase 3: Configuration & Protection | Not Started |
+| SET-02 | Phase 3: Configuration & Protection | Not Started |
+| SET-03 | Phase 3: Configuration & Protection | Not Started |
+| SET-04 | Phase 3: Configuration & Protection | Not Started |
+| CFG-01 | Phase 3: Configuration & Protection | Not Started |
+| CFG-02 | Phase 3: Configuration & Protection | Not Started |
+| CFG-03 | Phase 3: Configuration & Protection | Not Started |
+| CFG-04 | Phase 3: Configuration & Protection | Not Started |
+| CFG-05 | Phase 3: Configuration & Protection | Not Started |
+| CFG-06 | Phase 3: Configuration & Protection | Not Started |
+| CRSL-04 | Phase 3: Configuration & Protection | Not Started |
+| CRSL-05 | Phase 3: Configuration & Protection | Not Started |
 
 **Coverage:**
-- v1 requirements: 37 total
-- Mapped to phases: 0 (roadmap pending)
-- Unmapped: 37 ⚠️
+- v1 requirements: 44 total
+- Mapped to phases: 44 (100%)
+- Unmapped: 0 ✓
+
+**Phase Distribution:**
+- Phase 1 (Foundation & Basic Display): 17 requirements
+- Phase 2 (Content Management): 15 requirements
+- Phase 3 (Configuration & Protection): 12 requirements
 
 ---
 *Requirements defined: 2026-02-09*
-*Last updated: 2026-02-09 after initial definition*
+*Last updated: 2026-02-09 with complete roadmap traceability*
