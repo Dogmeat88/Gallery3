@@ -1,0 +1,66 @@
+import React, { useRef } from 'react';
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Autoplay } from 'swiper/modules';
+import type { Swiper as SwiperType } from 'swiper';
+import { ImageMetadata } from '../types/Image';
+import { useSettingsStore } from '../stores/useSettingsStore';
+import 'swiper/css';
+import './Carousel.css';
+
+interface CarouselProps {
+  images: ImageMetadata[];
+  onSlideChange?: (index: number) => void;
+}
+
+const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
+  const swiperRef = useRef<SwiperType | null>(null);
+  const carouselSpeed = useSettingsStore((state) => state.settings.carousel.speed);
+  
+  const handleSlideChange = (swiper: SwiperType) => {
+    onSlideChange?.(swiper.activeIndex);
+  };
+  
+  return (
+    <Swiper
+      modules={[Autoplay]}
+      autoplay={{
+        delay: carouselSpeed,  // Use speed from settings
+        disableOnInteraction: false
+      }}
+      loop={images.length > 1}
+      virtual={false}  // Virtual scrolling disabled due to rendering issues with images
+      speed={600}  // Transition duration
+      onSwiper={(swiper) => { swiperRef.current = swiper; }}
+      onSlideChange={handleSlideChange}
+      className="full-screen-swiper"
+    >
+      {images.map((image, index) => (
+        <SwiperSlide key={image.id} virtualIndex={index}>
+          <div className="carousel-slide">
+            <img 
+              src={image.uri} 
+              alt={image.name}
+              className="carousel-image"
+            />
+            {/* Sold badge overlay (CRSL-08) */}
+            {image.sold && (
+              <div className="sold-badge-overlay">
+                <div className="sold-badge">
+                  <span className="sold-text">SOLD</span>
+                </div>
+              </div>
+            )}
+            <div className="image-overlay">
+              <div className="overlay-content">
+                <h2 className="artwork-name">{image.name}</h2>
+                <p className="artwork-price">{image.price}</p>
+              </div>
+            </div>
+          </div>
+        </SwiperSlide>
+      ))}
+    </Swiper>
+  );
+};
+
+export default Carousel;

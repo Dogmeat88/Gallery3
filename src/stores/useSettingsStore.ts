@@ -1,0 +1,27 @@
+import { create } from 'zustand';
+import { AppSettings } from '../types/Settings';
+import { DEFAULT_SETTINGS } from '../utils/constants';
+
+interface SettingsState {
+  settings: AppSettings;
+  
+  // Actions
+  setSettings: (settings: AppSettings) => void;
+  updateCarouselSpeed: (speed: number) => void;
+  resetToDefaults: () => void;
+}
+
+export const useSettingsStore = create<SettingsState>((set) => ({
+  settings: DEFAULT_SETTINGS,
+  
+  setSettings: (settings) => set({ settings }),
+  
+  updateCarouselSpeed: (speed) => set((state) => ({
+    settings: {
+      ...state.settings,
+      carousel: { ...state.settings.carousel, speed }
+    }
+  })),
+  
+  resetToDefaults: () => set({ settings: DEFAULT_SETTINGS }),
+}));

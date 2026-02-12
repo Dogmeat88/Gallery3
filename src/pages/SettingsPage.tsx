@@ -1,0 +1,451 @@
+import React, { useState, useRef } from 'react';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react';
+import { useHistory } from 'react-router-dom';
+import { useSettingsStore } from '../stores/useSettingsStore';
+import { useImageStore } from '../stores/useImageStore';
+import { StorageService } from '../services/storageService';
+import { ImageMetadata } from '../types/Image';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Capacitor } from '@capacitor/core';
+import './SettingsPage.css';
+
+type SettingsTab = 'carousel' | 'images';
+
+const SettingsPage: React.FC = () => {
+  const history = useHistory();
+  const [activeTab, setActiveTab] = useState<SettingsTab>('carousel');
+  
+  // Settings store
+  const settings = useSettingsStore((state) => state.settings);
+  const updateCarouselSpeed = useSettingsStore((state) => state.updateCarouselSpeed);
+  const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
+  
+  // Image store
+  const images = useImageStore((state) => state.images);
+  const updateImage = useImageStore((state) => state.updateImage);
+  const removeImage = useImageStore((state) => state.removeImage);
+  const reorderImages = useImageStore((state) => state.reorderImages);
+  
+  // Local state for editing
+  const [editingImageId, setEditingImageId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', price: '', sold: false });
+  const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const [touchCurrentIndex, setTouchCurrentIndex] = useState<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  
+  const handleSpeedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const newSpeed = parseInt(e.target.value, 10);
+    updateCarouselSpeed(newSpeed);
+  };
+  
+  const handleSaveSettings = async () => {
+    try {
+      await StorageService.saveSettings(settings);
+      await StorageService.saveImageMetadata(images);
+      history.goBack();
+    } catch (error) {
+      console.error('Failed to save:', error);
+    }
+  };
+  
+  const handleResetSettings = async () => {
+    try {
+      resetToDefaults();
+      await StorageService.saveSettings(settings);
+      history.goBack();
+    } catch (error) {
+      console.error('Failed to reset:', error);
+    }
+  };
+  
+  // Image editing
+  const startEditingImage = (image: ImageMetadata) => {
+    setEditingImageId(image.id);
+    setEditForm({ name: image.name, price: image.price, sold: image.sold });
+  };
+  
+  const saveImageEdit = async (id: string) => {
+    updateImage(id, editForm);
+    setEditingImageId(null);
+    await StorageService.saveImageMetadata(images);
+  };
+  
+  const cancelImageEdit = () => {
+    setEditingImageId(null);
+    setEditForm({ name: '', price: '', sold: false });
+  };
+  
+  const handleDeleteImage = async (id: string) => {
+    if (window.confirm('Are you sure you want to delete this image?')) {
+      removeImage(id);
+      await StorageService.saveImageMetadata(images);
+    }
+  };
+  
+  // Drag and drop for reordering
+  const handleDragStart = (index: number) => {
+    setDraggedIndex(index);
+  };
+  
+  const handleDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedIndex === null || draggedIndex === index) return;
+  };
+  
+  const handleDrop = async (e: React.DragEvent, dropIndex: number) => {
+    e.preventDefault();
+    if (draggedIndex === null) return;
+    
+    reorderImages(draggedIndex, dropIndex);
+    setDraggedIndex(null);
+    await StorageService.saveImageMetadata(useImageStore.getState().images);
+  };
+  
+  // Touch support for mobile drag-and-drop
+  const handleTouchStart = (_e: React.TouchEvent, index: number) => {
+    if (editingImageId) return; // Don't drag while editing
+    setTouchCurrentIndex(index);
+    setDraggedIndex(index);
+  };
+  
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchCurrentIndex === null) return;
+    
+    const touch = e.touches[0];
+    
+    // Determine which item we're hovering over
+    const items = document.querySelectorAll('.image-item');
+    let newIndex = touchCurrentIndex;
+    
+    items.forEach((item, idx) => {
+      const rect = item.getBoundingClientRect();
+      if (touch.clientY >= rect.top && touch.clientY <= rect.bottom) {
+        newIndex = idx;
+      }
+    });
+    
+    if (newIndex !== touchCurrentIndex && draggedIndex !== null) {
+      reorderImages(draggedIndex, newIndex);
+      setDraggedIndex(newIndex);
+      setTouchCurrentIndex(newIndex);
+    }
+  };
+  
+  const handleTouchEnd = async () => {
+    if (draggedIndex !== null) {
+      await StorageService.saveImageMetadata(useImageStore.getState().images);
+    }
+    setTouchCurrentIndex(null);
+    setDraggedIndex(null);
+  };
+  
+  // Image upload
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
+  };
+  
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    
+    setUploading(true);
+    try {
+      // Ensure gallery directory exists
+      try {
+        await Filesystem.mkdir({
+          path: 'gallery',
+          directory: Directory.Data,
+          recursive: true,
+        });
+      } catch {
+        // Directory might already exist, that's ok
+      }
+      
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        await processImageUpload(file);
+      }
+      
+      // Get updated images from store after all uploads
+      const updatedImages = useImageStore.getState().images;
+      await StorageService.saveImageMetadata(updatedImages);
+    } catch (error) {
+      console.error('Upload failed:', error);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      alert(`Failed to upload image: ${errorMessage}`);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+  
+  const processImageUpload = async (file: File): Promise<void> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      
+      reader.onload = async (event) => {
+        try {
+          const base64Data = event.target?.result as string;
+          
+          // Resize image if needed
+          const resizedBase64 = await resizeImage(base64Data, 2048);
+          
+          // Strip data URL prefix to get just the base64 string
+          const base64Only = resizedBase64.split(',')[1] || resizedBase64;
+          
+          // Generate unique filename
+          const timestamp = Date.now() + Math.random(); // Add randomness for multiple files
+          const fileName = `gallery-${timestamp}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
+          
+          // Save to filesystem
+          const result = await Filesystem.writeFile({
+            path: `gallery/${fileName}`,
+            data: base64Only,
+            directory: Directory.Data,
+          });
+          
+          // Convert native file URI to WebView-accessible URL
+          const webviewUri = Capacitor.convertFileSrc(result.uri);
+          
+          // Get current image count for proper ordering
+          const currentImages = useImageStore.getState().images;
+          
+          // Add to image store
+          const newImage: ImageMetadata = {
+            id: `img-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+            name: file.name.replace(/\.[^/.]+$/, ''), // Remove extension
+            price: 'Price on request',
+            sold: false,
+            order: currentImages.length,
+            fileName: fileName,
+            uri: webviewUri,
+            createdAt: Date.now(),
+          };
+          
+          useImageStore.getState().addImage(newImage);
+          resolve();
+        } catch (error) {
+          console.error('Image processing error:', error);
+          reject(error);
+        }
+      };
+      
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsDataURL(file);
+    });
+  };
+  
+  const resizeImage = (base64Str: string, maxSize: number): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let width = img.width;
+        let height = img.height;
+        
+        // Calculate new dimensions
+        if (width > maxSize || height > maxSize) {
+          if (width > height) {
+            height = (height / width) * maxSize;
+            width = maxSize;
+          } else {
+            width = (width / height) * maxSize;
+            height = maxSize;
+          }
+        }
+        
+        // Create canvas and resize
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        
+        // Convert to base64
+        const resized = canvas.toDataURL('image/jpeg', 0.9);
+        resolve(resized);
+      };
+      img.src = base64Str;
+    });
+  };
+  
+  return (
+    <IonPage>
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start">
+            <IonBackButton defaultHref="/home" />
+          </IonButtons>
+          <IonTitle>Gallery Settings</IonTitle>
+        </IonToolbar>
+        <IonToolbar>
+          <IonSegment value={activeTab} onIonChange={e => setActiveTab(e.detail.value as SettingsTab)}>
+            <IonSegmentButton value="carousel">
+              <IonLabel>Slideshow</IonLabel>
+            </IonSegmentButton>
+            <IonSegmentButton value="images">
+              <IonLabel>Images</IonLabel>
+            </IonSegmentButton>
+          </IonSegment>
+        </IonToolbar>
+      </IonHeader>
+      
+      <IonContent className="settings-content">
+        <div className="settings-container">
+          {/* Carousel Settings Tab */}
+          {activeTab === 'carousel' && (
+            <div className="settings-section">
+              <h2>Slideshow Settings</h2>
+              
+              <div className="settings-item">
+                <label htmlFor="speed-slider" className="settings-label">
+                  Slideshow Speed
+                </label>
+                <p className="settings-description">
+                  Time between slides (in seconds)
+                </p>
+                
+                <div className="slider-container">
+                  <input
+                    id="speed-slider"
+                    type="range"
+                    min="1000"
+                    max="10000"
+                    step="500"
+                    value={settings.carousel.speed}
+                    onChange={handleSpeedChange}
+                    className="speed-slider"
+                  />
+                  <div className="speed-display">
+                    <span className="speed-value">{(settings.carousel.speed / 1000).toFixed(1)}s</span>
+                  </div>
+                </div>
+                
+                <div className="slider-labels">
+                  <span className="label-min">1s</span>
+                  <span className="label-max">10s</span>
+                </div>
+              </div>
+              
+              <div className="settings-actions">
+                <button onClick={handleSaveSettings} className="btn btn-primary">
+                  Save & Exit
+                </button>
+                <button onClick={handleResetSettings} className="btn btn-secondary">
+                  Reset to Defaults
+                </button>
+              </div>
+            </div>
+          )}
+          
+          {/* Image Management Tab */}
+          {activeTab === 'images' && (
+            <div className="settings-section">
+              <h2>Image Management</h2>
+              <p className="settings-description">
+                {images.length} image{images.length !== 1 ? 's' : ''} in gallery. Drag to reorder.
+              </p>
+              
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                style={{ display: 'none' }}
+                onChange={handleFileSelect}
+              />
+              
+              <button 
+                onClick={handleUploadClick} 
+                className="btn btn-upload"
+                disabled={uploading}
+              >
+                {uploading ? 'Uploading...' : '+ Add New Images'}
+              </button>
+              
+              <div className="image-list">
+                {images.map((image, index) => (
+                  <div
+                    key={image.id}
+                    className={`image-item ${draggedIndex === index ? 'dragging' : ''}`}
+                    draggable={!editingImageId}
+                    onDragStart={() => handleDragStart(index)}
+                    onDragOver={(e) => handleDragOver(e, index)}
+                    onDrop={(e) => handleDrop(e, index)}
+                    onTouchStart={(e) => handleTouchStart(e, index)}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
+                  >
+                    <div className="drag-handle">☰</div>
+                    <div className="image-item-preview">
+                      <img src={image.uri} alt={image.name} />
+                      {image.sold && <div className="sold-mini-badge">SOLD</div>}
+                    </div>
+                    
+                    {editingImageId === image.id ? (
+                      <div className="image-item-edit">
+                        <input
+                          type="text"
+                          value={editForm.name}
+                          onChange={(e) => setEditForm({...editForm, name: e.target.value})}
+                          placeholder="Artwork Name"
+                          className="edit-input"
+                        />
+                        <input
+                          type="text"
+                          value={editForm.price}
+                          onChange={(e) => setEditForm({...editForm, price: e.target.value})}
+                          placeholder="Price"
+                          className="edit-input"
+                        />
+                        <label className="checkbox-label">
+                          <input
+                            type="checkbox"
+                            checked={editForm.sold}
+                            onChange={(e) => setEditForm({...editForm, sold: e.target.checked})}
+                          />
+                          <span>Mark as Sold</span>
+                        </label>
+                        <div className="edit-actions">
+                          <button onClick={() => saveImageEdit(image.id)} className="btn-small btn-primary">
+                            Save
+                          </button>
+                          <button onClick={cancelImageEdit} className="btn-small btn-secondary">
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="image-item-info">
+                        <h3>{image.name}</h3>
+                        <p className="image-price">{image.price}</p>
+                        <div className="image-item-actions">
+                          <button onClick={() => startEditingImage(image)} className="btn-small btn-edit">
+                            Edit
+                          </button>
+                          <button onClick={() => handleDeleteImage(image.id)} className="btn-small btn-delete">
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              
+              <div className="settings-actions">
+                <button onClick={handleSaveSettings} className="btn btn-primary">
+                  Save & Exit
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </IonContent>
+    </IonPage>
+  );
+};
+
+export default SettingsPage;

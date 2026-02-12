@@ -1,0 +1,13 @@
+/* Full-screen immersive display */
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+ion-content {
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+}

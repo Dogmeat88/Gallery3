@@ -1,0 +1,63 @@
+/* Hidden long-press zone for settings access (SET-01, SET-02) */
+.long-press-zone {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100px;
+  height: 100px;
+  z-index: 100;
+  cursor: pointer;
+  /* Completely invisible - no visual indication */
+}
+
+.long-press-indicator {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.progress-ring {
+  position: absolute;
+  transform: rotate(-90deg);
+}
+
+.progress-ring-circle-active {
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+.gear-icon {
+  color: #667eea;
+  filter: drop-shadow(0 2px 4px rgba(102, 126, 234, 0.4));
+}
+.main-page-content {
+  --background: #000;
+}
+
+/* Landscape support: ensure long-press zone is accessible */
+@media (orientation: landscape) {
+  .long-press-zone {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .long-press-indicator {
+    top: 15px;
+    right: 15px;
+    width: 50px;
+    height: 50px;
+  }
+}
+.empty-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #fff;
+  font-size: 18px;
+}

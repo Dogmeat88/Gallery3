@@ -1,0 +1,7 @@
+{
+  "name": "gallery-gsd",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}

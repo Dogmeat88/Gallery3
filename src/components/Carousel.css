@@ -1,0 +1,104 @@
+.full-screen-swiper {
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;  /* Preserve aspect ratio, no cropping */
+}
+
+/* Landscape optimizations */
+@media (orientation: landscape) {
+  .carousel-image {
+    object-fit: contain;  /* Keep images fully visible in landscape */
+  }
+  
+  .image-overlay {
+    padding: 20px 40px 20px;
+  }
+  
+  .artwork-name {
+    font-size: 24px;
+  }
+  
+  .artwork-price {
+    font-size: 18px;
+  }
+}
+
+.image-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.6) 50%,
+    transparent 100%
+  );
+  padding: 40px 30px 30px;
+  pointer-events: none;  /* Allow swipe gestures through overlay */
+}
+
+.overlay-content {
+  color: #fff;
+  text-align: left;
+}
+
+.artwork-name {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.artwork-price {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  opacity: 0.9;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+/* Sold badge overlay (CRSL-08) */
+.sold-badge-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.sold-badge {
+  background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+  padding: 20px 60px;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(231, 76, 60, 0.6);
+  transform: rotate(-15deg);
+  border: 4px solid #fff;
+}
+
+.sold-text {
+  font-size: 48px;
+  font-weight: 900;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 8px;
+  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
