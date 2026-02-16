@@ -7,7 +7,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  background: #000;
+  background: #fff;
 }
 
 .carousel-image {
@@ -42,8 +42,8 @@
   right: 0;
   background: linear-gradient(
     to top,
-    rgba(0, 0, 0, 0.9) 0%,
-    rgba(0, 0, 0, 0.6) 50%,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.7) 50%,
     transparent 100%
   );
   padding: 40px 30px 30px;
@@ -51,7 +51,7 @@
 }
 
 .overlay-content {
-  color: #fff;
+  color: #1a1a1a;
   text-align: left;
 }
 
@@ -59,15 +59,15 @@
   margin: 0 0 8px 0;
   font-size: 28px;
   font-weight: 600;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .artwork-price {
   margin: 0;
   font-size: 22px;
   font-weight: 400;
-  opacity: 0.9;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  opacity: 0.8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 /* Sold badge overlay (CRSL-08) */
 .sold-badge-overlay {

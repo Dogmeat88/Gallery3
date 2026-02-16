@@ -35,7 +35,7 @@
   filter: drop-shadow(0 2px 4px rgba(102, 126, 234, 0.4));
 }
 .main-page-content {
-  --background: #000;
+  --background: #fff;
 }
 
 /* Landscape support: ensure long-press zone is accessible */

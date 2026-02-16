@@ -1,5 +1,5 @@
 .settings-content {
-  --background: linear-gradient(135deg, #1e1e2e 0%, #181825 100%);
+  --background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
 }
 
 .settings-container {
@@ -27,22 +27,22 @@
 }
 
 .settings-section {
-  background: linear-gradient(135deg, rgba(30, 30, 46, 0.95), rgba(24, 24, 37, 0.98));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.98));
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 20px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .settings-section h2 {
   margin-top: 0;
   margin-bottom: 24px;
-  color: #fff;
+  color: #1a1a1a;
   font-size: 24px;
   font-weight: 600;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .settings-item {
@@ -118,15 +118,15 @@
 .speed-value {
   font-size: 32px;
   font-weight: 700;
-  color: #fff;
-  text-shadow: 0 2px 8px rgba(102, 126, 234, 0.5);
+  color: #1a1a1a;
+  text-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
 }
 
 .slider-labels {
   display: flex;
   justify-content: space-between;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(0, 0, 0, 0.5);
 }
 
 /* Image Management Styles */
@@ -219,14 +219,14 @@
 
 .image-item-info h3 {
   margin: 0 0 8px 0;
-  color: #fff;
+  color: #1a1a1a;
   font-size: 18px;
   font-weight: 600;
 }
 
 .image-price {
   margin: 0 0 12px 0;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(0, 0, 0, 0.6);
   font-size: 16px;
 }
 
@@ -247,10 +247,10 @@
 .edit-input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+  background: rgba(0, 0, 0, 0.03);
+  color: #1a1a1a;
   font-size: 14px;
   box-sizing: border-box;
 }
