@@ -16,6 +16,7 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
   const swiperRef = useRef<SwiperType | null>(null);
   const carouselSpeed = useSettingsStore((state) => state.settings.carousel.speed);
   const backgroundColor = useSettingsStore((state) => state.settings.carousel.backgroundColor);
+  const textColor = useSettingsStore((state) => state.settings.carousel.textColor);
   
   const handleSlideChange = (swiper: SwiperType) => {
     onSlideChange?.(swiper.activeIndex);
@@ -52,7 +53,7 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
               </div>
             )}
             <div className="image-overlay">
-              <div className="overlay-content">
+              <div className="overlay-content" style={{ color: textColor }}>
                 <h2 className="artwork-name">{image.name}</h2>
                 <p className="artwork-price">{image.price}</p>
               </div>

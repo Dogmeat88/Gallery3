@@ -19,6 +19,7 @@ const SettingsPage: React.FC = () => {
   const settings = useSettingsStore((state) => state.settings);
   const updateCarouselSpeed = useSettingsStore((state) => state.updateCarouselSpeed);
   const updateBackgroundColor = useSettingsStore((state) => state.updateBackgroundColor);
+  const updateTextColor = useSettingsStore((state) => state.updateTextColor);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -42,6 +43,10 @@ const SettingsPage: React.FC = () => {
 
   const handleBackgroundColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updateBackgroundColor(e.target.value);
+  };
+
+  const handleTextColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    updateTextColor(e.target.value);
   };
   
   const handleSaveSettings = async () => {
@@ -353,6 +358,25 @@ const SettingsPage: React.FC = () => {
                 </div>
               </div>
 
+              <div className="settings-item">
+                <label htmlFor="text-color-picker" className="settings-label">
+                  Text Colour
+                </label>
+                <p className="settings-description">
+                  Colour of artwork name and price text
+                </p>
+                <div className="color-picker-container">
+                  <input
+                    id="text-color-picker"
+                    type="color"
+                    value={settings.carousel.textColor}
+                    onChange={handleTextColorChange}
+                    className="color-picker"
+                  />
+                  <span className="color-value">{settings.carousel.textColor}</span>
+                </div>
+              </div>
+
               <div className="settings-actions">
                 <button onClick={handleSaveSettings} className="btn btn-primary">
                   Save & Exit
@@ -410,20 +434,26 @@ const SettingsPage: React.FC = () => {
                     
                     {editingImageId === image.id ? (
                       <div className="image-item-edit">
-                        <input
-                          type="text"
-                          value={editForm.name}
-                          onChange={(e) => setEditForm({...editForm, name: e.target.value})}
-                          placeholder="Artwork Name"
-                          className="edit-input"
-                        />
-                        <input
-                          type="text"
-                          value={editForm.price}
-                          onChange={(e) => setEditForm({...editForm, price: e.target.value})}
-                          placeholder="Price"
-                          className="edit-input"
-                        />
+                        <label className="edit-field-label">
+                          Name
+                          <input
+                            type="text"
+                            value={editForm.name}
+                            onChange={(e) => setEditForm({...editForm, name: e.target.value})}
+                            placeholder="Artwork Name"
+                            className="edit-input"
+                          />
+                        </label>
+                        <label className="edit-field-label">
+                          Price
+                          <input
+                            type="text"
+                            value={editForm.price}
+                            onChange={(e) => setEditForm({...editForm, price: e.target.value})}
+                            placeholder="Price"
+                            className="edit-input"
+                          />
+                        </label>
                         <label className="checkbox-label">
                           <input
                             type="checkbox"

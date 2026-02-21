@@ -3,7 +3,8 @@ import { AppSettings } from '../types/Settings';
 export const DEFAULT_SETTINGS: AppSettings = {
   carousel: {
     speed: 5000,          // 5 seconds per requirement CRSL-02
-    backgroundColor: '#ffffff'
+    backgroundColor: '#ffffff',
+    textColor: '#ffffff'
   }
 };
 

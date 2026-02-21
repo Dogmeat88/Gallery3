@@ -53,14 +53,14 @@
   display: block;
   margin-bottom: 8px;
   font-size: 16px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  color: #1a1a1a;
 }
 
 .settings-description {
   margin: 0 0 16px 0;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(0, 0, 0, 0.5);
 }
 
 .slider-container {
@@ -269,6 +269,17 @@
   min-width: 0;
 }
 
+.edit-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
 .edit-input {
   width: 100%;
   padding: 10px 12px;
@@ -290,8 +301,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #1a1a1a;
   font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
 }
 

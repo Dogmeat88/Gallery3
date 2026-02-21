@@ -36,6 +36,8 @@ Pages:
         - Slider step size: 500ms
       - Background colour picker: sets the background colour shown behind images (default #ffffff)
         - Displays the selected hex value alongside the colour swatch
+      - Text colour picker: sets the colour of artwork name and price overlay text (default #ffffff)
+        - Displays the selected hex value alongside the colour swatch
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 
