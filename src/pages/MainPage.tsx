@@ -20,7 +20,7 @@ const MainPage: React.FC = () => {
   const longPressStartTimeRef = useRef<number>(0);
   const animationFrameRef = useRef<number>(0);
   
-  const LONG_PRESS_DURATION = 2500; // 2.5 seconds per SET-01
+  const LONG_PRESS_DURATION = 1000; // 2 seconds per SET-01
   
   // Long-press handlers
   const handleLongPressStart = (e: React.TouchEvent | React.MouseEvent) => {
