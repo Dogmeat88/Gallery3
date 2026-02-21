@@ -16,7 +16,7 @@ Pages:
     - Automatic full-screen image carousel with configurable speed
     - Images are displayed with a minimum 5% border/padding on all sides
     - Slide background colour is configurable (defaults to white)
-    - Sold images display a prominent "SOLD" badge overlay with a blurred dark background
+    - Sold images display a prominent "SOLD" badge overlay
     - Swipe left or right to manually advance slides
       - Swipe only, no previous/next buttons
     - Status bar is hidden while on the main page for a fully immersive display
