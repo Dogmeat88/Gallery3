@@ -14,10 +14,16 @@
   padding: 5%;
 }
 
-.carousel-image {
+.carousel-image-container {
+  position: relative;
   flex: 1;
   min-height: 0;
   width: 100%;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
   object-fit: contain;  /* Preserve aspect ratio, no cropping */
 }
 
@@ -81,18 +87,18 @@
 
 .sold-badge {
   background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-  padding: 20px 60px;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(231, 76, 60, 0.6);
+  padding: 2.5vmin 7vmin;
+  border-radius: 1.5vmin;
+  box-shadow: 0 1vmin 4vmin rgba(231, 76, 60, 0.6);
   transform: rotate(-15deg);
-  border: 4px solid #fff;
+  border: 0.5vmin solid #fff;
 }
 
 .sold-text {
-  font-size: 48px;
+  font-size: 6vmin;
   font-weight: 900;
   color: #fff;
   text-transform: uppercase;
-  letter-spacing: 8px;
-  text-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  letter-spacing: 1vmin;
+  text-shadow: 0 0.5vmin 1vmin rgba(0, 0, 0, 0.5);
 }

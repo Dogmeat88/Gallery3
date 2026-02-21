@@ -41,19 +41,21 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
       {images.map((image, index) => (
         <SwiperSlide key={image.id} virtualIndex={index}>
           <div className="carousel-slide" style={{ backgroundColor }}>
-            <img 
-              src={image.uri} 
-              alt={image.name}
-              className="carousel-image"
-            />
-            {/* Sold badge overlay (CRSL-08) */}
-            {image.sold && (
-              <div className="sold-badge-overlay">
-                <div className="sold-badge">
-                  <span className="sold-text">SOLD</span>
+            <div className="carousel-image-container">
+              <img 
+                src={image.uri} 
+                alt={image.name}
+                className="carousel-image"
+              />
+              {/* Sold badge overlay (CRSL-08) */}
+              {image.sold && (
+                <div className="sold-badge-overlay">
+                  <div className="sold-badge">
+                    <span className="sold-text">SOLD</span>
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
             <div className="image-overlay">
               <div className="overlay-content" style={{ color: textColor, fontFamily, fontSize: `${fontSize}px` }}>
                 <h2 className="artwork-name">{image.name}</h2>
