@@ -42,12 +42,6 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(
-    to top,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.7) 50%,
-    transparent 100%
-  );
   padding: 40px 30px 30px;
   pointer-events: none;  /* Allow swipe gestures through overlay */
 }
