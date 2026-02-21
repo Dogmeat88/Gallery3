@@ -16,7 +16,7 @@ Pages:
     - Automatic full-screen image carousel with configurable speed
     - Images are displayed with a minimum 5% border/padding on all sides
     - Slide background colour is configurable (defaults to white)
-    - Each slide displays the artwork name and price as a text overlay at the bottom-left
+    - Each slide displays the artwork name and price as a text block below the image (never overlapping it)
       - Text colour is configurable (defaults to white, see Slideshow Tab settings)
     - Sold images display a prominent "SOLD" badge overlay
     - Swipe left or right to manually advance slides
