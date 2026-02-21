@@ -8,6 +8,8 @@
   width: 100%;
   height: 100%;
   background: #fff;
+  box-sizing: border-box;
+  padding: 5%;
 }
 
 .carousel-image {
