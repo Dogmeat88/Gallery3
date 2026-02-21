@@ -8,32 +8,67 @@ Technologies:
 - Ionic React
 - Capacitor
 
-Description: 
-This app defaults to showing the main page with an automatic image carousel displaying uploaded images in the defined order. The main page includes a settings button with a cog icon to open the settings page. The settings page includes carousel transition options for customization. All buttons are labeled appropriately with a close button (back arrow icon) to return to the main page. Styling is consistent throughout the app, including all buttons.
+Description:
+This app defaults to showing the main page with a full-screen automatic image carousel displaying uploaded images in the defined order. Settings are accessed via a hidden long-press gesture on the main page. The settings page provides slideshow and image management options. Styling is consistent throughout the app.
 
 Pages:
   - Main Page
-    - Automatic full screen image carousel with configurable speed and transition effects 
-    - Swipe left or right control
-      - Just swipe control, no prevouse or next buttons
-      - After manual swipe, pause automatic carousel for a configurable amount of time (default 10000ms) 
-    - Settings button with a cog icon
-    
+    - Automatic full-screen image carousel with configurable speed
+    - Images are displayed with a minimum 5% border/padding on all sides
+    - Sold images display a prominent "SOLD" badge overlay with a blurred dark background
+    - Swipe left or right to manually advance slides
+      - Swipe only, no previous/next buttons
+    - Status bar is hidden while on the main page for a fully immersive display
+    - Screen is kept awake (no sleep/timeout) while the carousel is active
+    - Hidden long-press gesture (2.5 seconds) anywhere on screen to navigate to Settings
+      - An animated circular progress ring with a gear icon is shown during the long press
+      - Releasing before 2.5 seconds cancels the navigation
+    - Empty state message shown when no images have been uploaded
+
   - Settings Page
-    - General
-      - Carousel speed (milliseconds) - Default 5000ms
-      - Carousel transition effect options (fade, slide(left/right), etc.)
-    - Images
-      - Upload images from goodle photos or devices file system
-      - Manage uploaded images:
-        - Delete images
-        - Change display order
-        - Edit image metadata:
+    - Back arrow button (top-left) to return to the main page
+    - Two tabs: "Slideshow" and "Images"
+
+    - Slideshow Tab
+      - Slideshow speed slider: controls auto-advance delay from 1s to 10s (default 5s / 5000ms)
+        - Displays current value in seconds (e.g. "5.0s")
+        - Slider step size: 500ms
+      - "Save & Exit" button: persists settings and returns to main page
+      - "Reset to Defaults" button: resets settings and returns to main page
+
+    - Images Tab
+      - Displays count of images currently in the gallery
+      - "Add New Images" button: opens device file picker (accepts JPEG, PNG, WebP)
+        - Multiple images can be selected and uploaded at once
+        - Images are automatically resized to a maximum dimension of 2048px (JPEG quality 0.9)
+        - New images are appended to the end of the display order
+        - Default price for new images: "Price on request"
+      - Image list with drag-and-drop reordering (mouse and touch/mobile supported)
+        - Drag handle (☰) on each image row
+      - Per-image actions:
+        - Thumbnail preview (with mini "SOLD" badge if sold)
+        - Edit button: inline editing of:
           - Display Name
-          - Display Order
-          - Price
-          - Sold Checkbox
-      - Close button with a back arrow icon to return to main page
+          - Price (free-form string, e.g. "$1,200")
+          - Sold checkbox (marks item as sold)
+          - Save / Cancel buttons
+        - Delete button: removes image with a confirmation dialog
+      - "Save & Exit" button: persists image metadata and returns to main page
+
+Image Metadata Fields:
+  - id: unique identifier (timestamp + random number)
+  - name: display name for the artwork
+  - price: display price string (e.g. "$1,200" or "Price on request")
+  - sold: boolean availability status
+  - order: display sequence index (0-based)
+  - fileName: filename on device filesystem
+  - uri: WebView-accessible file URI
+  - createdAt: timestamp when image was added
+
+Data Persistence:
+  - Settings and image metadata are saved to device storage via Capacitor Preferences
+  - Image files are saved to the app's data directory under a "gallery/" folder
+  - Storage keys: "gallery_images", "gallery_settings"
 
 UI/UX Requirements:
 - All buttons must be clearly labeled
@@ -41,5 +76,7 @@ UI/UX Requirements:
 - Proper accessibility with tooltips and feedback
 - Ensure button icons are as specified, double check this
 
-Misc Acceptance Critera
+Misc Acceptance Criteria:
 - Ensure all lint rules are adhered to
+- No visible settings button on the main page — access is intentionally hidden via long-press
+- Transition effect selector is not currently implemented (speed only)
