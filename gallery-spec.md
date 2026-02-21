@@ -16,14 +16,17 @@ Pages:
     - Automatic full-screen image carousel with configurable speed
     - Images are displayed with a minimum 5% border/padding on all sides
     - Slide background colour is configurable (defaults to white)
+    - Each slide displays the artwork name and price as a text overlay at the bottom-left
+      - Text colour is configurable (defaults to white, see Slideshow Tab settings)
     - Sold images display a prominent "SOLD" badge overlay
     - Swipe left or right to manually advance slides
       - Swipe only, no previous/next buttons
     - Status bar is hidden while on the main page for a fully immersive display
+      - Status bar is restored when navigating away from the main page
     - Screen is kept awake (no sleep/timeout) while the carousel is active
-    - Hidden long-press gesture (1 seconds) anywhere on screen to navigate to Settings
+    - Hidden long-press gesture (1 second) anywhere on screen to navigate to Settings
       - An animated circular progress ring with a gear icon is shown during the long press
-      - Releasing before 2.5 seconds cancels the navigation
+      - Releasing before 1 second cancels the navigation
     - Empty state message shown when no images have been uploaded
 
   - Settings Page
