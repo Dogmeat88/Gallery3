@@ -154,7 +154,24 @@
   letter-spacing: 0.05em;
 }
 
-/* Image Management Styles */
+.font-select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 16px;
+  cursor: pointer;
+  box-sizing: border-box;
+  appearance: auto;
+}
+
+.font-select:focus {
+  outline: none;
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
 .image-list {
   display: flex;
   flex-direction: column;

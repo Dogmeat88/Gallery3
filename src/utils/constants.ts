@@ -4,9 +4,21 @@ export const DEFAULT_SETTINGS: AppSettings = {
   carousel: {
     speed: 5000,          // 5 seconds per requirement CRSL-02
     backgroundColor: '#ffffff',
-    textColor: '#ffffff'
+    textColor: '#ffffff',
+    fontFamily: 'sans-serif'
   }
 };
+
+export const FONT_OPTIONS: { label: string; value: string }[] = [
+  { label: 'Sans-serif', value: 'sans-serif' },
+  { label: 'Serif', value: 'serif' },
+  { label: 'Monospace', value: 'monospace' },
+  { label: 'Arial', value: 'Arial, sans-serif' },
+  { label: 'Georgia', value: 'Georgia, serif' },
+  { label: 'Courier New', value: '"Courier New", monospace' },
+  { label: 'Trebuchet MS', value: '"Trebuchet MS", sans-serif' },
+  { label: 'Palatino', value: '"Palatino Linotype", serif' },
+];
 
 export const STORAGE_KEYS = {
   IMAGES: 'gallery_images',

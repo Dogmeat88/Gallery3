@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { useSettingsStore } from '../stores/useSettingsStore';
+import { FONT_OPTIONS } from '../utils/constants';
 import { useImageStore } from '../stores/useImageStore';
 import { StorageService } from '../services/storageService';
 import { ImageMetadata } from '../types/Image';
@@ -20,6 +21,7 @@ const SettingsPage: React.FC = () => {
   const updateCarouselSpeed = useSettingsStore((state) => state.updateCarouselSpeed);
   const updateBackgroundColor = useSettingsStore((state) => state.updateBackgroundColor);
   const updateTextColor = useSettingsStore((state) => state.updateTextColor);
+  const updateFontFamily = useSettingsStore((state) => state.updateFontFamily);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -47,6 +49,10 @@ const SettingsPage: React.FC = () => {
 
   const handleTextColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updateTextColor(e.target.value);
+  };
+
+  const handleFontFamilyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    updateFontFamily(e.target.value);
   };
   
   const handleSaveSettings = async () => {
@@ -375,6 +381,28 @@ const SettingsPage: React.FC = () => {
                   />
                   <span className="color-value">{settings.carousel.textColor}</span>
                 </div>
+              </div>
+
+              <div className="settings-item">
+                <label htmlFor="font-family-select" className="settings-label">
+                  Text Font
+                </label>
+                <p className="settings-description">
+                  Font used for artwork name and price text
+                </p>
+                <select
+                  id="font-family-select"
+                  value={settings.carousel.fontFamily}
+                  onChange={handleFontFamilyChange}
+                  className="font-select"
+                  style={{ fontFamily: settings.carousel.fontFamily }}
+                >
+                  {FONT_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value} style={{ fontFamily: opt.value }}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="settings-actions">

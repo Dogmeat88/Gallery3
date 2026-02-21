@@ -41,6 +41,8 @@ Pages:
         - Displays the selected hex value alongside the colour swatch
       - Text colour picker: sets the colour of artwork name and price overlay text (default #ffffff)
         - Displays the selected hex value alongside the colour swatch
+      - Font selector: sets the font used for artwork name and price overlay text (default: Sans-serif)
+        - Options: Sans-serif, Serif, Monospace, Arial, Georgia, Courier New, Trebuchet MS, Palatino
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 

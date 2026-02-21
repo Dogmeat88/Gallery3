@@ -10,6 +10,7 @@ interface SettingsState {
   updateCarouselSpeed: (speed: number) => void;
   updateBackgroundColor: (color: string) => void;
   updateTextColor: (color: string) => void;
+  updateFontFamily: (fontFamily: string) => void;
   resetToDefaults: () => void;
 }
 
@@ -36,6 +37,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     settings: {
       ...state.settings,
       carousel: { ...state.settings.carousel, textColor }
+    }
+  })),
+
+  updateFontFamily: (fontFamily) => set((state) => ({
+    settings: {
+      ...state.settings,
+      carousel: { ...state.settings.carousel, fontFamily }
     }
   })),
 
