@@ -18,6 +18,7 @@ const SettingsPage: React.FC = () => {
   // Settings store
   const settings = useSettingsStore((state) => state.settings);
   const updateCarouselSpeed = useSettingsStore((state) => state.updateCarouselSpeed);
+  const updateBackgroundColor = useSettingsStore((state) => state.updateBackgroundColor);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -37,6 +38,10 @@ const SettingsPage: React.FC = () => {
   const handleSpeedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newSpeed = parseInt(e.target.value, 10);
     updateCarouselSpeed(newSpeed);
+  };
+
+  const handleBackgroundColorChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    updateBackgroundColor(e.target.value);
   };
   
   const handleSaveSettings = async () => {
@@ -329,6 +334,25 @@ const SettingsPage: React.FC = () => {
                 </div>
               </div>
               
+              <div className="settings-item">
+                <label htmlFor="bg-color-picker" className="settings-label">
+                  Background Colour
+                </label>
+                <p className="settings-description">
+                  Colour shown behind images
+                </p>
+                <div className="color-picker-container">
+                  <input
+                    id="bg-color-picker"
+                    type="color"
+                    value={settings.carousel.backgroundColor}
+                    onChange={handleBackgroundColorChange}
+                    className="color-picker"
+                  />
+                  <span className="color-value">{settings.carousel.backgroundColor}</span>
+                </div>
+              </div>
+
               <div className="settings-actions">
                 <button onClick={handleSaveSettings} className="btn btn-primary">
                   Save & Exit

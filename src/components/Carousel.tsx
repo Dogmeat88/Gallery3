@@ -15,6 +15,7 @@ interface CarouselProps {
 const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
   const swiperRef = useRef<SwiperType | null>(null);
   const carouselSpeed = useSettingsStore((state) => state.settings.carousel.speed);
+  const backgroundColor = useSettingsStore((state) => state.settings.carousel.backgroundColor);
   
   const handleSlideChange = (swiper: SwiperType) => {
     onSlideChange?.(swiper.activeIndex);
@@ -36,7 +37,7 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
     >
       {images.map((image, index) => (
         <SwiperSlide key={image.id} virtualIndex={index}>
-          <div className="carousel-slide">
+          <div className="carousel-slide" style={{ backgroundColor }}>
             <img 
               src={image.uri} 
               alt={image.name}

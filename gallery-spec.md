@@ -15,12 +15,13 @@ Pages:
   - Main Page
     - Automatic full-screen image carousel with configurable speed
     - Images are displayed with a minimum 5% border/padding on all sides
+    - Slide background colour is configurable (defaults to white)
     - Sold images display a prominent "SOLD" badge overlay with a blurred dark background
     - Swipe left or right to manually advance slides
       - Swipe only, no previous/next buttons
     - Status bar is hidden while on the main page for a fully immersive display
     - Screen is kept awake (no sleep/timeout) while the carousel is active
-    - Hidden long-press gesture (2.5 seconds) anywhere on screen to navigate to Settings
+    - Hidden long-press gesture (1 seconds) anywhere on screen to navigate to Settings
       - An animated circular progress ring with a gear icon is shown during the long press
       - Releasing before 2.5 seconds cancels the navigation
     - Empty state message shown when no images have been uploaded
@@ -33,6 +34,8 @@ Pages:
       - Slideshow speed slider: controls auto-advance delay from 1s to 10s (default 5s / 5000ms)
         - Displays current value in seconds (e.g. "5.0s")
         - Slider step size: 500ms
+      - Background colour picker: sets the background colour shown behind images (default #ffffff)
+        - Displays the selected hex value alongside the colour swatch
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 

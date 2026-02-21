@@ -129,6 +129,31 @@
   color: rgba(0, 0, 0, 0.5);
 }
 
+.color-picker-container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.color-picker {
+  width: 56px;
+  height: 56px;
+  border: none;
+  border-radius: 12px;
+  padding: 3px;
+  cursor: pointer;
+  background: transparent;
+}
+
+.color-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  font-family: monospace;
+  letter-spacing: 0.05em;
+}
+
 /* Image Management Styles */
 .image-list {
   display: flex;

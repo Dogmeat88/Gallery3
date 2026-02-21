@@ -8,6 +8,7 @@ interface SettingsState {
   // Actions
   setSettings: (settings: AppSettings) => void;
   updateCarouselSpeed: (speed: number) => void;
+  updateBackgroundColor: (color: string) => void;
   resetToDefaults: () => void;
 }
 
@@ -22,6 +23,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
       carousel: { ...state.settings.carousel, speed }
     }
   })),
-  
+
+  updateBackgroundColor: (backgroundColor) => set((state) => ({
+    settings: {
+      ...state.settings,
+      carousel: { ...state.settings.carousel, backgroundColor }
+    }
+  })),
+
   resetToDefaults: () => set({ settings: DEFAULT_SETTINGS }),
 }));
