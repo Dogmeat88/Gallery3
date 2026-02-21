@@ -43,6 +43,9 @@ Pages:
         - Displays the selected hex value alongside the colour swatch
       - Font selector: sets the font used for artwork name and price overlay text (default: Sans-serif)
         - Options: Sans-serif, Serif, Monospace, Arial, Georgia, Courier New, Trebuchet MS, Palatino
+      - Text size slider: controls the font size of the overlay text from 10px to 60px (default 20px)
+        - Slider step size: 2px
+        - Price text is displayed at 80% of the name text size
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 

@@ -29,11 +29,11 @@
   }
   
   .artwork-name {
-    font-size: 24px;
+    font-size: 1em;
   }
   
   .artwork-price {
-    font-size: 18px;
+    font-size: 0.8em;
   }
 }
 
@@ -53,14 +53,14 @@
 
 .artwork-name {
   margin: 0 0 8px 0;
-  font-size: 28px;
+  font-size: 1em;
   font-weight: 600;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .artwork-price {
   margin: 0;
-  font-size: 22px;
+  font-size: 0.8em;
   font-weight: 400;
   opacity: 0.8;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);

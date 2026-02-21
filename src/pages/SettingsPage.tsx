@@ -22,6 +22,7 @@ const SettingsPage: React.FC = () => {
   const updateBackgroundColor = useSettingsStore((state) => state.updateBackgroundColor);
   const updateTextColor = useSettingsStore((state) => state.updateTextColor);
   const updateFontFamily = useSettingsStore((state) => state.updateFontFamily);
+  const updateFontSize = useSettingsStore((state) => state.updateFontSize);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -53,6 +54,10 @@ const SettingsPage: React.FC = () => {
 
   const handleFontFamilyChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     updateFontFamily(e.target.value);
+  };
+
+  const handleFontSizeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    updateFontSize(parseInt(e.target.value, 10));
   };
   
   const handleSaveSettings = async () => {
@@ -380,6 +385,34 @@ const SettingsPage: React.FC = () => {
                     className="color-picker"
                   />
                   <span className="color-value">{settings.carousel.textColor}</span>
+                </div>
+              </div>
+
+              <div className="settings-item">
+                <label htmlFor="font-size-slider" className="settings-label">
+                  Text Size
+                </label>
+                <p className="settings-description">
+                  Size of artwork name and price text
+                </p>
+                <div className="slider-container">
+                  <input
+                    id="font-size-slider"
+                    type="range"
+                    min="10"
+                    max="60"
+                    step="2"
+                    value={settings.carousel.fontSize}
+                    onChange={handleFontSizeChange}
+                    className="speed-slider"
+                  />
+                  <div className="speed-display">
+                    <span className="speed-value">{settings.carousel.fontSize}px</span>
+                  </div>
+                </div>
+                <div className="slider-labels">
+                  <span className="label-min">10px</span>
+                  <span className="label-max">60px</span>
                 </div>
               </div>
 

@@ -5,7 +5,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     speed: 5000,          // 5 seconds per requirement CRSL-02
     backgroundColor: '#ffffff',
     textColor: '#ffffff',
-    fontFamily: 'sans-serif'
+    fontFamily: 'sans-serif',
+    fontSize: 20
   }
 };
 

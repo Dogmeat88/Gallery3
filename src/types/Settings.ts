@@ -3,6 +3,7 @@ export interface CarouselSettings {
   backgroundColor: string;    // Slide background colour (default #ffffff)
   textColor: string;          // Overlay text colour (default #ffffff)
   fontFamily: string;         // Overlay text font (default sans-serif)
+  fontSize: number;           // Overlay text size in px (default 20)
 }
 
 export interface AppSettings {
