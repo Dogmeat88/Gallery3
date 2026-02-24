@@ -56,12 +56,14 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
                 </div>
               )}
             </div>
-            <div className="image-overlay">
-              <div className="overlay-content" style={{ color: textColor, fontFamily, fontSize: `${fontSize}px` }}>
-                <h2 className="artwork-name">{image.name}</h2>
-                <p className="artwork-price">{image.price}</p>
+            {!image.sold && (
+              <div className="image-overlay">
+                <div className="overlay-content" style={{ color: textColor, fontFamily, fontSize: `${fontSize}px` }}>
+                  <h2 className="artwork-name">{image.name}</h2>
+                  <p className="artwork-price">{image.price}</p>
+                </div>
               </div>
-            </div>
+            )}
           </div>
         </SwiperSlide>
       ))}
