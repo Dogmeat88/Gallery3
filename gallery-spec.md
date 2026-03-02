@@ -28,6 +28,13 @@ Pages:
       - An animated circular progress ring with a gear icon is shown during the long press
       - Releasing before 1 second cancels the navigation
     - Empty state message shown when no images have been uploaded
+    - Floating action button (FAB) displayed in the bottom-right corner when images are present
+      - Tapping the FAB opens a read-only info popover for the currently displayed slide
+      - The slideshow pauses on the current image while the popover is open
+      - The popover is full-screen with a 5% margin on all sides and a slightly transparent white background
+      - The popover shows: artwork name (with inline "SOLD" badge if sold), price, and any additional metadata key-value pairs
+      - A × close button in the top-right of the popover dismisses it and resumes the slideshow
+      - Tapping outside the popover also dismisses it
 
   - Settings Page
     - Back arrow button (top-left) to return to the main page

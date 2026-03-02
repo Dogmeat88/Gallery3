@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useEffect } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Autoplay } from 'swiper/modules';
 import type { Swiper as SwiperType } from 'swiper';
@@ -10,18 +10,29 @@ import './Carousel.css';
 interface CarouselProps {
   images: ImageMetadata[];
   onSlideChange?: (index: number) => void;
+  paused?: boolean;
 }
 
-const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange }) => {
+const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange, paused = false }) => {
   const swiperRef = useRef<SwiperType | null>(null);
   const carouselSpeed = useSettingsStore((state) => state.settings.carousel.speed);
   const backgroundColor = useSettingsStore((state) => state.settings.carousel.backgroundColor);
   const textColor = useSettingsStore((state) => state.settings.carousel.textColor);
   const fontFamily = useSettingsStore((state) => state.settings.carousel.fontFamily);
   const fontSize = useSettingsStore((state) => state.settings.carousel.fontSize);
-  
+
+  useEffect(() => {
+    const swiper = swiperRef.current;
+    if (!swiper) return;
+    if (paused) {
+      swiper.autoplay?.stop();
+    } else {
+      swiper.autoplay?.start();
+    }
+  }, [paused]);
+
   const handleSlideChange = (swiper: SwiperType) => {
-    onSlideChange?.(swiper.activeIndex);
+    onSlideChange?.(swiper.realIndex);
   };
   
   return (

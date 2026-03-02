@@ -207,6 +207,7 @@
 }
 
 .drag-handle {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,6 +221,11 @@
 .drag-handle:active {
   cursor: grabbing;
   color: rgba(102, 126, 234, 0.8);
+}
+
+.drag-handle--hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .image-item-preview {

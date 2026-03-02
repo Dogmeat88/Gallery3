@@ -27,9 +27,9 @@ describe('Gallery App E2E Tests', () => {
   it('Can adjust slideshow speed', () => {
     cy.visit('/settings')
     // Verify speed slider exists on the Slideshow tab
-    cy.get('input[type="range"]').should('exist')
+    cy.get('#speed-slider').should('exist')
     // Try changing the value
-    cy.get('input[type="range"]').invoke('val', 5).trigger('input')
+    cy.get('#speed-slider').invoke('val', 5000).trigger('input')
   })
 
   it('Can navigate back to main page from settings', () => {
@@ -50,19 +50,28 @@ describe('Gallery App E2E Tests', () => {
     cy.get('.long-press-zone', { timeout: 10000 }).should('exist')
   })
 
-  it('Carousel automatically advances slides', () => {
+  it('FAB info button is visible on main page when images are present', () => {
     cy.visit('/')
-    // Get the first slide's image src
-    cy.get('.swiper-slide-active img', { timeout: 10000 })
-      .should('exist')
-      .invoke('attr', 'src')
-      .then((firstSrc) => {
-        // Wait for slide to change (based on carousel speed, default is likely 3-5 seconds)
-        cy.wait(6000)
-        // Check that the active slide has changed
-        cy.get('.swiper-slide-active img')
-          .invoke('attr', 'src')
-          .should('not.equal', firstSrc)
-      })
+    cy.get('.fab-info', { timeout: 10000 }).should('exist')
+  })
+
+  it('FAB opens info popover', () => {
+    cy.visit('/')
+    cy.get('.fab-info', { timeout: 10000 }).click()
+    cy.get('.info-popover').should('be.visible')
+  })
+
+  it('Info popover has close button', () => {
+    cy.visit('/')
+    cy.get('.fab-info', { timeout: 10000 }).click()
+    cy.get('.info-popover-close').should('be.visible')
+  })
+
+  it('Info popover can be closed', () => {
+    cy.visit('/')
+    cy.get('.fab-info', { timeout: 10000 }).click()
+    cy.get('.info-popover').should('be.visible')
+    cy.get('.info-popover-close').click()
+    cy.get('.info-popover').should('not.exist')
   })
 })

@@ -525,7 +525,7 @@ const SettingsPage: React.FC = () => {
                     onTouchMove={handleTouchMove}
                     onTouchEnd={handleTouchEnd}
                   >
-                    <div className="drag-handle">☰</div>
+                    <div className={`drag-handle${editingImageId ? ' drag-handle--hidden' : ''}`}>☰</div>
 
                     {editingImageId === image.id ? (
                       <div className="image-item-edit">

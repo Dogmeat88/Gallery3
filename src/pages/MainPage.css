@@ -61,3 +61,148 @@
   color: #fff;
   font-size: 18px;
 }
+
+/* FAB – info button */
+.fab-info {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  border: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.fab-info:active {
+  transform: scale(0.92);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.fab-info-icon {
+  font-size: 22px;
+  font-weight: 700;
+  font-style: italic;
+  color: #333;
+  line-height: 1;
+  font-family: Georgia, serif;
+}
+
+/* Info popover */
+.info-popover-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 5%;
+}
+
+.info-popover {
+  position: relative;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 16px;
+  flex: 1;
+  overflow-y: auto;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+}
+
+.info-popover-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.08);
+  color: #333;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  transition: background 0.15s;
+}
+
+.info-popover-close:active {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.info-popover-body {
+  padding: 16px 20px 20px;
+}
+
+.info-popover-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.info-popover-sold-badge {
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.info-popover-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.info-popover-price {
+  margin: 0 0 14px;
+  font-size: 16px;
+  color: #555;
+}
+
+.info-popover-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: 12px;
+}
+
+.info-popover-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.info-popover-meta-key {
+  font-size: 13px;
+  font-weight: 600;
+  color: #667eea;
+  text-transform: capitalize;
+  flex-shrink: 0;
+}
+
+.info-popover-meta-value {
+  font-size: 14px;
+  color: #333;
+  text-align: right;
+}

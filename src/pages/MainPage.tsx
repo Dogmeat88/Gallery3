@@ -12,7 +12,11 @@ const MainPage: React.FC = () => {
   const history = useHistory();
   const images = useImageStore((state) => state.images);
   const isLoading = useImageStore((state) => state.isLoading);
+  const currentIndex = useImageStore((state) => state.currentIndex);
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
+
+  const [popoverOpen, setPopoverOpen] = useState(false);
+  const currentImage = images[currentIndex] ?? images[0] ?? null;
 
   // Remount carousel when returning to this page so autoplay restarts
   const [slideshowKey, setSlideshowKey] = useState(0);
@@ -102,6 +106,7 @@ const MainPage: React.FC = () => {
       {/* Hidden long-press zone for settings access (SET-01, SET-02) */}
       <div 
         className="long-press-zone"
+        style={{ pointerEvents: popoverOpen ? 'none' : 'auto' }}
         onTouchStart={handleLongPressStart}
         onTouchEnd={handleLongPressEnd}
         onTouchCancel={handleLongPressEnd}
@@ -148,11 +153,55 @@ const MainPage: React.FC = () => {
             key={slideshowKey}
             images={images}
             onSlideChange={setCurrentIndex}
+            paused={popoverOpen}
           />
         ) : (
           <div className="empty-gallery">
             <p>No images in gallery</p>
             <p style={{fontSize: '12px', marginTop: '10px'}}>Loading: {isLoading ? 'Yes' : 'No'}</p>
+          </div>
+        )}
+
+        {/* FAB – info button */}
+        {images.length > 0 && (
+          <button
+            className="fab-info"
+            onClick={() => setPopoverOpen(true)}
+            aria-label="Show image info"
+          >
+            <span className="fab-info-icon">i</span>
+          </button>
+        )}
+
+        {/* Info popover */}
+        {popoverOpen && currentImage && (
+          <div className="info-popover-backdrop" onClick={() => setPopoverOpen(false)}>
+            <div className="info-popover" onClick={(e) => e.stopPropagation()}>
+              <button
+                className="info-popover-close"
+                onClick={() => setPopoverOpen(false)}
+                aria-label="Close"
+              >
+                &times;
+              </button>
+              <div className="info-popover-body">
+                <div className="info-popover-name-row">
+                  <h2 className="info-popover-name">{currentImage.name}</h2>
+                  {currentImage.sold && <span className="info-popover-sold-badge">SOLD</span>}
+                </div>
+                <p className="info-popover-price">{currentImage.price}</p>
+                {Object.keys(currentImage.metadata ?? {}).length > 0 && (
+                  <div className="info-popover-meta">
+                    {Object.entries(currentImage.metadata).map(([key, value]) => (
+                      <div key={key} className="info-popover-meta-row">
+                        <span className="info-popover-meta-key">{key}</span>
+                        <span className="info-popover-meta-value">{value}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </IonContent>
