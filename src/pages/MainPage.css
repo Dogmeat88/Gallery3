@@ -178,6 +178,16 @@
   color: #555;
 }
 
+.info-popover-description {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #444;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  border-left: 3px solid rgba(102, 126, 234, 0.4);
+  padding-left: 10px;
+}
+
 .info-popover-meta {
   display: flex;
   flex-direction: column;

@@ -32,7 +32,7 @@ Pages:
       - Tapping the FAB opens a read-only info popover for the currently displayed slide
       - The slideshow pauses on the current image while the popover is open
       - The popover is full-screen with a 5% margin on all sides and a slightly transparent white background
-      - The popover shows: artwork name (with inline "SOLD" badge if sold), price, and any additional metadata key-value pairs
+      - The popover shows: artwork name (with inline "SOLD" badge if sold), price, description (image-specific if set, otherwise the slideshow default description if set), and any additional metadata key-value pairs
       - A × close button in the top-right of the popover dismisses it and resumes the slideshow
       - Tapping outside the popover also dismisses it
 
@@ -53,6 +53,9 @@ Pages:
       - Text size slider: controls the font size of the overlay text from 10px to 60px (default 20px)
         - Slider step size: 2px
         - Price text is displayed at 80% of the name text size
+      - Default Description: multiline text field used as a fallback description in the info popover
+        - Shown in the popover when the current image has no individual description set
+        - Defaults to empty string
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 
@@ -71,6 +74,9 @@ Pages:
           - Display Name
           - Price (free-form string, e.g. "$1,200")
           - Sold checkbox (marks item as sold)
+          - Description: multiline text field below the sold checkbox
+            - Not displayed in the carousel/gallery
+            - Displayed in the info popover, below the price
           - Additional Metadata: dynamic key-value pairs
             - Existing pairs shown as: [key label] [value input] [− remove button]
             - Keys are read-only labels once set; remove and re-add to change a key
@@ -93,6 +99,7 @@ Image Metadata Fields:
   - fileName: filename on device filesystem
   - uri: WebView-accessible file URI
   - createdAt: timestamp when image was added
+  - description: optional multiline text description (shown in the info popover only, not in the carousel)
   - metadata: dynamic key-value pairs (Record<string, string>); keys unique per image; defaults to {}
 
 Data Persistence:
@@ -101,6 +108,8 @@ Data Persistence:
   - Storage keys: "gallery_images", "gallery_settings"
 
 UI/UX Requirements:
+- Default body text colour is black (#000000)
+- Default body background colour is white (#ffffff)
 - All buttons must be clearly labeled
 - Consistent button styling throughout the application
 - Proper accessibility with tooltips and feedback

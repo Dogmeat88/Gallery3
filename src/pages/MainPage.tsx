@@ -6,6 +6,7 @@ import { KeepAwake } from '@capacitor-community/keep-awake';
 import { Capacitor } from '@capacitor/core';
 import Carousel from '../components/Carousel';
 import { useImageStore } from '../stores/useImageStore';
+import { useSettingsStore } from '../stores/useSettingsStore';
 import './MainPage.css';
 
 const MainPage: React.FC = () => {
@@ -14,6 +15,7 @@ const MainPage: React.FC = () => {
   const isLoading = useImageStore((state) => state.isLoading);
   const currentIndex = useImageStore((state) => state.currentIndex);
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
+  const defaultDescription = useSettingsStore((state) => state.settings.carousel.defaultDescription);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const currentImage = images[currentIndex] ?? images[0] ?? null;
@@ -190,6 +192,9 @@ const MainPage: React.FC = () => {
                   {currentImage.sold && <span className="info-popover-sold-badge">SOLD</span>}
                 </div>
                 <p className="info-popover-price">{currentImage.price}</p>
+                {(currentImage.description || defaultDescription) && (
+                  <p className="info-popover-description">{currentImage.description || defaultDescription}</p>
+                )}
                 {Object.keys(currentImage.metadata ?? {}).length > 0 && (
                   <div className="info-popover-meta">
                     {Object.entries(currentImage.metadata).map(([key, value]) => (

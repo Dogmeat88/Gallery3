@@ -6,7 +6,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     backgroundColor: '#ffffff',
     textColor: '#ffffff',
     fontFamily: 'sans-serif',
-    fontSize: 20
+    fontSize: 20,
+    defaultDescription: ''
   }
 };
 

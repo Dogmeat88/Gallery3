@@ -4,6 +4,7 @@ export interface CarouselSettings {
   textColor: string;          // Overlay text colour (default #ffffff)
   fontFamily: string;         // Overlay text font (default sans-serif)
   fontSize: number;           // Overlay text size in px (default 20)
+  defaultDescription: string; // Fallback description shown in popover when image has no own description
 }
 
 export interface AppSettings {

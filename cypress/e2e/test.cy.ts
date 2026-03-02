@@ -74,4 +74,22 @@ describe('Gallery App E2E Tests', () => {
     cy.get('.info-popover-close').click()
     cy.get('.info-popover').should('not.exist')
   })
+
+  it('Body has default black text and white background', () => {
+    cy.visit('/')
+    cy.get('body').should('have.css', 'color', 'rgb(0, 0, 0)')
+    cy.get('body').should('have.css', 'background-color', 'rgb(255, 255, 255)')
+  })
+
+  it('Image edit form has a description textarea', () => {
+    cy.visit('/settings')
+    cy.get('ion-segment-button[value="images"]').click()
+    cy.get('.btn-small.btn-edit').first().click()
+    cy.get('textarea.edit-textarea').should('exist')
+  })
+
+  it('Slideshow settings has a default description textarea', () => {
+    cy.visit('/settings')
+    cy.get('#default-description').should('exist')
+  })
 })

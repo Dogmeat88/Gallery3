@@ -23,6 +23,7 @@ const SettingsPage: React.FC = () => {
   const updateTextColor = useSettingsStore((state) => state.updateTextColor);
   const updateFontFamily = useSettingsStore((state) => state.updateFontFamily);
   const updateFontSize = useSettingsStore((state) => state.updateFontSize);
+  const updateDefaultDescription = useSettingsStore((state) => state.updateDefaultDescription);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -33,7 +34,7 @@ const SettingsPage: React.FC = () => {
   
   // Local state for editing
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState<{ name: string; price: string; sold: boolean; metadata: Record<string, string> }>({ name: '', price: '', sold: false, metadata: {} });
+  const [editForm, setEditForm] = useState<{ name: string; price: string; sold: boolean; description: string; metadata: Record<string, string> }>({ name: '', price: '', sold: false, description: '', metadata: {} });
   const [newMetaKey, setNewMetaKey] = useState('');
   const [newMetaValue, setNewMetaValue] = useState('');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -70,6 +71,10 @@ const SettingsPage: React.FC = () => {
   const handleFontSizeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     updateFontSize(parseInt(e.target.value, 10));
   };
+
+  const handleDefaultDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    updateDefaultDescription(e.target.value);
+  };
   
   const handleSaveSettings = async () => {
     try {
@@ -94,7 +99,7 @@ const SettingsPage: React.FC = () => {
   // Image editing
   const startEditingImage = (image: ImageMetadata) => {
     setEditingImageId(image.id);
-    setEditForm({ name: image.name, price: image.price, sold: image.sold, metadata: { ...(image.metadata ?? {}) } });
+    setEditForm({ name: image.name, price: image.price, sold: image.sold, description: image.description ?? '', metadata: { ...(image.metadata ?? {}) } });
     setNewMetaKey('');
     setNewMetaValue('');
   };
@@ -107,7 +112,7 @@ const SettingsPage: React.FC = () => {
   
   const cancelImageEdit = () => {
     setEditingImageId(null);
-    setEditForm({ name: '', price: '', sold: false, metadata: {} });
+    setEditForm({ name: '', price: '', sold: false, description: '', metadata: {} });
     setNewMetaKey('');
     setNewMetaValue('');
   };
@@ -277,6 +282,7 @@ const SettingsPage: React.FC = () => {
             name: file.name.replace(/\.[^/.]+$/, ''), // Remove extension
             price: 'Price on request',
             sold: false,
+            description: '',
             order: currentImages.length,
             fileName: fileName,
             uri: webviewUri,
@@ -476,6 +482,23 @@ const SettingsPage: React.FC = () => {
                 </select>
               </div>
 
+              <div className="settings-item">
+                <label htmlFor="default-description" className="settings-label">
+                  Default Description
+                </label>
+                <p className="settings-description">
+                  Shown in the info popover when an image has no individual description
+                </p>
+                <textarea
+                  id="default-description"
+                  value={settings.carousel.defaultDescription}
+                  onChange={handleDefaultDescriptionChange}
+                  placeholder="Enter a default description…"
+                  className="edit-input edit-textarea settings-textarea"
+                  rows={4}
+                />
+              </div>
+
               <div className="settings-actions">
                 <button onClick={handleSaveSettings} className="btn btn-primary">
                   Save & Exit
@@ -560,6 +583,16 @@ const SettingsPage: React.FC = () => {
                             onChange={(e) => setEditForm({...editForm, sold: e.target.checked})}
                           />
                           <span>Mark as Sold</span>
+                        </label>
+                        <label className="edit-field-label">
+                          Description
+                          <textarea
+                            value={editForm.description}
+                            onChange={(e) => setEditForm({...editForm, description: e.target.value})}
+                            placeholder="Optional description (shown in info popover)"
+                            className="edit-input edit-textarea"
+                            rows={4}
+                          />
                         </label>
                         <div className="metadata-section">
                           <span className="metadata-section-label">Additional Metadata</span>
