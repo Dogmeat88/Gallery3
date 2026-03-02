@@ -64,6 +64,15 @@ Pages:
           - Display Name
           - Price (free-form string, e.g. "$1,200")
           - Sold checkbox (marks item as sold)
+          - Additional Metadata: dynamic key-value pairs
+            - Existing pairs shown as: [key label] [value input] [− remove button]
+            - Keys are read-only labels once set; remove and re-add to change a key
+            - Keys must be unique per image
+            - Add new pair row: [key input] [value input] [+ add button]
+              - Key input is free text and also offers a dropdown of all key names
+                used across other images (via HTML datalist)
+              - Add triggered by clicking + or pressing Enter in either new-pair field
+              - + button is disabled when key field is empty or key already exists on the image
           - Save / Cancel buttons
         - Delete button: removes image with a confirmation dialog
       - "Save & Exit" button: persists image metadata and returns to main page
@@ -77,6 +86,7 @@ Image Metadata Fields:
   - fileName: filename on device filesystem
   - uri: WebView-accessible file URI
   - createdAt: timestamp when image was added
+  - metadata: dynamic key-value pairs (Record<string, string>); keys unique per image; defaults to {}
 
 Data Persistence:
   - Settings and image metadata are saved to device storage via Capacitor Preferences

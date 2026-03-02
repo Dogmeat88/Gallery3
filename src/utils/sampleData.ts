@@ -12,7 +12,8 @@ export const SAMPLE_IMAGES: ImageMetadata[] = [
     order: 0,
     fileName: 'artwork-1.jpg',
     uri: artwork1,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    metadata: {}
   },
   {
     id: 'sample-2',
@@ -22,7 +23,8 @@ export const SAMPLE_IMAGES: ImageMetadata[] = [
     order: 1,
     fileName: 'artwork-2.jpg',
     uri: artwork2,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    metadata: {}
   },
   {
     id: 'sample-3',
@@ -32,6 +34,7 @@ export const SAMPLE_IMAGES: ImageMetadata[] = [
     order: 2,
     fileName: 'artwork-3.jpg',
     uri: artwork3,
-    createdAt: Date.now()
+    createdAt: Date.now(),
+    metadata: {}
   }
 ];

@@ -7,6 +7,7 @@ export interface ImageMetadata {
   fileName: string;     // Filename in Filesystem (e.g., "1234567890_abc123.jpg")
   uri: string;          // Capacitor file URI (file:// or capacitor://)
   createdAt: number;    // Timestamp when added
+  metadata: Record<string, string>;  // Dynamic key-value pairs (unique keys per image)
 }
 
 export interface ImageFormData {
@@ -14,4 +15,5 @@ export interface ImageFormData {
   price: string;
   sold: boolean;
   order: number;
+  metadata: Record<string, string>;
 }

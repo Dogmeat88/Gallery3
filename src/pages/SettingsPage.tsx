@@ -33,11 +33,22 @@ const SettingsPage: React.FC = () => {
   
   // Local state for editing
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
-  const [editForm, setEditForm] = useState({ name: '', price: '', sold: false });
+  const [editForm, setEditForm] = useState<{ name: string; price: string; sold: boolean; metadata: Record<string, string> }>({ name: '', price: '', sold: false, metadata: {} });
+  const [newMetaKey, setNewMetaKey] = useState('');
+  const [newMetaValue, setNewMetaValue] = useState('');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [touchCurrentIndex, setTouchCurrentIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+
+  // Collect all unique metadata keys used across all images (for datalist suggestions)
+  // Includes keys from the form being edited so the current image's own keys appear too
+  const allMetaKeys = Array.from(
+    new Set([
+      ...images.flatMap(img => Object.keys(img.metadata ?? {})),
+      ...Object.keys(editForm.metadata),
+    ])
+  ).sort();
   
   const handleSpeedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newSpeed = parseInt(e.target.value, 10);
@@ -83,7 +94,9 @@ const SettingsPage: React.FC = () => {
   // Image editing
   const startEditingImage = (image: ImageMetadata) => {
     setEditingImageId(image.id);
-    setEditForm({ name: image.name, price: image.price, sold: image.sold });
+    setEditForm({ name: image.name, price: image.price, sold: image.sold, metadata: { ...(image.metadata ?? {}) } });
+    setNewMetaKey('');
+    setNewMetaValue('');
   };
   
   const saveImageEdit = async (id: string) => {
@@ -94,7 +107,31 @@ const SettingsPage: React.FC = () => {
   
   const cancelImageEdit = () => {
     setEditingImageId(null);
-    setEditForm({ name: '', price: '', sold: false });
+    setEditForm({ name: '', price: '', sold: false, metadata: {} });
+    setNewMetaKey('');
+    setNewMetaValue('');
+  };
+
+  // Metadata handlers
+  const handleAddMetadata = () => {
+    const trimmedKey = newMetaKey.trim();
+    if (!trimmedKey) return;
+    if (trimmedKey in editForm.metadata) return; // keys must be unique per image
+    setEditForm(f => ({ ...f, metadata: { ...f.metadata, [trimmedKey]: newMetaValue } }));
+    setNewMetaKey('');
+    setNewMetaValue('');
+  };
+
+  const handleRemoveMetadata = (key: string) => {
+    setEditForm(f => {
+      const next = { ...f.metadata };
+      delete next[key];
+      return { ...f, metadata: next };
+    });
+  };
+
+  const handleUpdateMetadataValue = (key: string, value: string) => {
+    setEditForm(f => ({ ...f, metadata: { ...f.metadata, [key]: value } }));
   };
   
   const handleDeleteImage = async (id: string) => {
@@ -244,6 +281,7 @@ const SettingsPage: React.FC = () => {
             fileName: fileName,
             uri: webviewUri,
             createdAt: Date.now(),
+            metadata: {},
           };
           
           useImageStore.getState().addImage(newImage);
@@ -488,13 +526,13 @@ const SettingsPage: React.FC = () => {
                     onTouchEnd={handleTouchEnd}
                   >
                     <div className="drag-handle">☰</div>
-                    <div className="image-item-preview">
-                      <img src={image.uri} alt={image.name} />
-                      {image.sold && <div className="sold-mini-badge">SOLD</div>}
-                    </div>
-                    
+
                     {editingImageId === image.id ? (
                       <div className="image-item-edit">
+                        <div className="image-item-preview image-item-preview--edit">
+                          <img src={image.uri} alt={image.name} />
+                          {image.sold && <div className="sold-mini-badge">SOLD</div>}
+                        </div>
                         <label className="edit-field-label">
                           Name
                           <input
@@ -523,6 +561,72 @@ const SettingsPage: React.FC = () => {
                           />
                           <span>Mark as Sold</span>
                         </label>
+                        <div className="metadata-section">
+                          <span className="metadata-section-label">Additional Metadata</span>
+                          {Object.entries(editForm.metadata).map(([key, value]) => (
+                            <div key={key} className="metadata-row">
+                              <span className="metadata-key-label" title={key}>{key}</span>
+                              <input
+                                type="text"
+                                value={value}
+                                onChange={(e) => handleUpdateMetadataValue(key, e.target.value)}
+                                className="edit-input metadata-value-input"
+                                placeholder="Value"
+                              />
+                              <button
+                                onClick={() => handleRemoveMetadata(key)}
+                                className="btn-meta btn-meta-remove"
+                                title="Remove metadata entry"
+                              >
+                                −
+                              </button>
+                            </div>
+                          ))}
+                          <div className="metadata-row metadata-add-row">
+                            <input
+                              type="text"
+                              list="meta-keys-datalist"
+                              value={newMetaKey}
+                              onChange={(e) => setNewMetaKey(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMetadata(); } }}
+                              className={`edit-input metadata-key-input${newMetaKey.trim() && newMetaKey.trim() in editForm.metadata ? ' input-error' : ''}`}
+                              placeholder="Key"
+                            />
+                            <datalist id="meta-keys-datalist">
+                              {allMetaKeys.map(k => (
+                                <option key={k} value={k} />
+                              ))}
+                            </datalist>
+                            <input
+                              type="text"
+                              value={newMetaValue}
+                              onChange={(e) => setNewMetaValue(e.target.value)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMetadata(); } }}
+                              className="edit-input metadata-value-input"
+                              placeholder="Value"
+                            />
+                            <button
+                              onClick={handleAddMetadata}
+                              className="btn-meta btn-meta-add"
+                              title="Add metadata entry"
+                              disabled={!newMetaKey.trim() || newMetaKey.trim() in editForm.metadata}
+                            >
+                              +
+                            </button>
+                            {(newMetaKey || newMetaValue) && (
+                              <button
+                                onClick={() => { setNewMetaKey(''); setNewMetaValue(''); }}
+                                className="btn-meta btn-meta-cancel"
+                                title="Clear new entry"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                          {newMetaKey.trim() && newMetaKey.trim() in editForm.metadata && (
+                            <p className="metadata-key-error">Key &ldquo;{newMetaKey.trim()}&rdquo; already exists on this image.</p>
+                          )}
+                        </div>
                         <div className="edit-actions">
                           <button onClick={() => saveImageEdit(image.id)} className="btn-small btn-primary">
                             Save
@@ -533,18 +637,24 @@ const SettingsPage: React.FC = () => {
                         </div>
                       </div>
                     ) : (
-                      <div className="image-item-info">
-                        <h3>{image.name}</h3>
-                        <p className="image-price">{image.price}</p>
-                        <div className="image-item-actions">
-                          <button onClick={() => startEditingImage(image)} className="btn-small btn-edit">
-                            Edit
-                          </button>
-                          <button onClick={() => handleDeleteImage(image.id)} className="btn-small btn-delete">
-                            Delete
-                          </button>
+                      <>
+                        <div className="image-item-preview">
+                          <img src={image.uri} alt={image.name} />
+                          {image.sold && <div className="sold-mini-badge">SOLD</div>}
                         </div>
-                      </div>
+                        <div className="image-item-info">
+                          <h3>{image.name}</h3>
+                          <p className="image-price">{image.price}</p>
+                          <div className="image-item-actions">
+                            <button onClick={() => startEditingImage(image)} className="btn-small btn-edit">
+                              Edit
+                            </button>
+                            <button onClick={() => handleDeleteImage(image.id)} className="btn-small btn-delete">
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      </>
                     )}
                   </div>
                 ))}
