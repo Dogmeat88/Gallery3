@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { IonPage, IonContent } from '@ionic/react';
+import { IonPage, IonContent, useIonViewDidEnter } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { StatusBar } from '@capacitor/status-bar';
 import { KeepAwake } from '@capacitor-community/keep-awake';
@@ -13,6 +13,12 @@ const MainPage: React.FC = () => {
   const images = useImageStore((state) => state.images);
   const isLoading = useImageStore((state) => state.isLoading);
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
+
+  // Remount carousel when returning to this page so autoplay restarts
+  const [slideshowKey, setSlideshowKey] = useState(0);
+  useIonViewDidEnter(() => {
+    setSlideshowKey((k) => k + 1);
+  });
   
   // Long-press gesture state (SET-01, SET-02)
   const [longPressProgress, setLongPressProgress] = useState(0);
@@ -139,6 +145,7 @@ const MainPage: React.FC = () => {
       <IonContent fullscreen className="main-page-content">
         {images.length > 0 ? (
           <Carousel 
+            key={slideshowKey}
             images={images}
             onSlideChange={setCurrentIndex}
           />
