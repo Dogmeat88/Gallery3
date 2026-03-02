@@ -27,7 +27,7 @@
   height: 100%;
   background: #fff; /* fallback; overridden by inline style from settings */
   box-sizing: border-box;
-  padding: 5%;
+  padding: 5% 5% 10%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translateZ(0);

@@ -14,7 +14,8 @@ This app defaults to showing the main page with a full-screen automatic image ca
 Pages:
   - Main Page
     - Automatic full-screen image carousel with configurable speed
-    - Images are displayed with a minimum 5% border/padding on all sides
+    - Images are displayed with a minimum 5% border/padding on all sides; bottom padding is 10% to give breathing room above the artwork name/price text
+    - The info FAB is positioned at 10% from the bottom, aligning with the bottom of the artwork text block
     - Slide background colour is configurable (defaults to white)
     - Each slide displays the artwork name and price as a text block below the image (never overlapping it)
       - Text colour is configurable (defaults to white, see Slideshow Tab settings)
