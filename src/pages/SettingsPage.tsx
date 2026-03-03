@@ -24,6 +24,7 @@ const SettingsPage: React.FC = () => {
   const updateFontFamily = useSettingsStore((state) => state.updateFontFamily);
   const updateFontSize = useSettingsStore((state) => state.updateFontSize);
   const updateDefaultDescription = useSettingsStore((state) => state.updateDefaultDescription);
+  const updateFilterableMetadataKeys = useSettingsStore((state) => state.updateFilterableMetadataKeys);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -35,6 +36,7 @@ const SettingsPage: React.FC = () => {
   // Local state for editing
   const [editingImageId, setEditingImageId] = useState<string | null>(null);
   const [editForm, setEditForm] = useState<{ name: string; price: string; sold: boolean; description: string; metadata: Record<string, string> }>({ name: '', price: '', sold: false, description: '', metadata: {} });
+  const editFormOriginal = useRef<{ name: string; price: string; sold: boolean; description: string; metadata: Record<string, string> } | null>(null);
   const [newMetaKey, setNewMetaKey] = useState('');
   const [newMetaValue, setNewMetaValue] = useState('');
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
@@ -50,6 +52,21 @@ const SettingsPage: React.FC = () => {
       ...Object.keys(editForm.metadata),
     ])
   ).sort();
+
+  // Collect all unique values per key across all images (for value datalist suggestions)
+  const allMetaValuesByKey = Array.from(
+    new Set(allMetaKeys)
+  ).reduce<Record<string, string[]>>((acc, key) => {
+    acc[key] = Array.from(
+      new Set(
+        images.flatMap(img => {
+          const v = img.metadata?.[key];
+          return v !== undefined ? [v] : [];
+        })
+      )
+    ).sort();
+    return acc;
+  }, {});
   
   const handleSpeedChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newSpeed = parseInt(e.target.value, 10);
@@ -98,8 +115,10 @@ const SettingsPage: React.FC = () => {
   
   // Image editing
   const startEditingImage = (image: ImageMetadata) => {
+    const initial = { name: image.name, price: image.price, sold: image.sold, description: image.description ?? '', metadata: { ...(image.metadata ?? {}) } };
     setEditingImageId(image.id);
-    setEditForm({ name: image.name, price: image.price, sold: image.sold, description: image.description ?? '', metadata: { ...(image.metadata ?? {}) } });
+    setEditForm(initial);
+    editFormOriginal.current = initial;
     setNewMetaKey('');
     setNewMetaValue('');
   };
@@ -499,6 +518,37 @@ const SettingsPage: React.FC = () => {
                 />
               </div>
 
+              <div className="settings-item" id="filterable-keys-section">
+                <label className="settings-label">Filters</label>
+                <p className="settings-description">
+                  Select which metadata keys can be used to filter images
+                </p>
+                {allMetaKeys.length === 0 ? (
+                  <p className="settings-description">No metadata keys defined yet. Add metadata to images first.</p>
+                ) : (
+                  <div className="filterable-keys-list">
+                    {allMetaKeys.map(key => (
+                      <label key={key} className="filterable-key-label">
+                        <input
+                          type="checkbox"
+                          className="filterable-key-checkbox"
+                          checked={settings.carousel.filterableMetadataKeys.includes(key)}
+                          onChange={(e) => {
+                            const current = settings.carousel.filterableMetadataKeys;
+                            updateFilterableMetadataKeys(
+                              e.target.checked
+                                ? [...current, key]
+                                : current.filter(k => k !== key)
+                            );
+                          }}
+                        />
+                        <span>{key}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className="settings-actions">
                 <button onClick={handleSaveSettings} className="btn btn-primary">
                   Save & Exit
@@ -601,11 +651,17 @@ const SettingsPage: React.FC = () => {
                               <span className="metadata-key-label" title={key}>{key}</span>
                               <input
                                 type="text"
+                                list={`meta-val-${key}`}
                                 value={value}
                                 onChange={(e) => handleUpdateMetadataValue(key, e.target.value)}
                                 className="edit-input metadata-value-input"
                                 placeholder="Value"
                               />
+                              <datalist id={`meta-val-${key}`}>
+                                {(allMetaValuesByKey[key] ?? []).map(v => (
+                                  <option key={v} value={v} />
+                                ))}
+                              </datalist>
                               <button
                                 onClick={() => handleRemoveMetadata(key)}
                                 className="btn-meta btn-meta-remove"
@@ -632,12 +688,18 @@ const SettingsPage: React.FC = () => {
                             </datalist>
                             <input
                               type="text"
+                              list="meta-val-new"
                               value={newMetaValue}
                               onChange={(e) => setNewMetaValue(e.target.value)}
                               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleAddMetadata(); } }}
                               className="edit-input metadata-value-input"
                               placeholder="Value"
                             />
+                            <datalist id="meta-val-new">
+                              {(allMetaValuesByKey[newMetaKey.trim()] ?? []).map(v => (
+                                <option key={v} value={v} />
+                              ))}
+                            </datalist>
                             <button
                               onClick={handleAddMetadata}
                               className="btn-meta btn-meta-add"
@@ -661,7 +723,19 @@ const SettingsPage: React.FC = () => {
                           )}
                         </div>
                         <div className="edit-actions">
-                          <button onClick={() => saveImageEdit(image.id)} className="btn-small btn-primary">
+                          <button
+                            onClick={() => saveImageEdit(image.id)}
+                            className="btn-small btn-primary"
+                            disabled={(() => {
+                              const orig = editFormOriginal.current;
+                              if (!orig) return true;
+                              return orig.name === editForm.name &&
+                                orig.price === editForm.price &&
+                                orig.sold === editForm.sold &&
+                                orig.description === editForm.description &&
+                                JSON.stringify(orig.metadata) === JSON.stringify(editForm.metadata);
+                            })()}
+                          >
                             Save
                           </button>
                           <button onClick={cancelImageEdit} className="btn-small btn-secondary">
@@ -691,12 +765,6 @@ const SettingsPage: React.FC = () => {
                     )}
                   </div>
                 ))}
-              </div>
-              
-              <div className="settings-actions">
-                <button onClick={handleSaveSettings} className="btn btn-primary">
-                  Save & Exit
-                </button>
               </div>
             </div>
           )}

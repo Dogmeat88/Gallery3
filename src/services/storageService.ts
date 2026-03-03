@@ -66,7 +66,17 @@ export class StorageService {
   
   static async getSettings(): Promise<AppSettings> {
     const { value } = await Preferences.get({ key: STORAGE_KEYS.SETTINGS });
-    return value ? JSON.parse(value) : DEFAULT_SETTINGS;
+    if (!value) return DEFAULT_SETTINGS;
+    const stored = JSON.parse(value) as AppSettings;
+    // Deep-merge with defaults so new fields added after initial save are always present
+    return {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      carousel: {
+        ...DEFAULT_SETTINGS.carousel,
+        ...stored.carousel,
+      }
+    };
   }
   
   // Utility methods

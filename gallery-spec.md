@@ -29,6 +29,15 @@ Pages:
       - An animated circular progress ring with a gear icon is shown during the long press
       - Releasing before 1 second cancels the navigation
     - Empty state message shown when no images have been uploaded
+    - Filter FAB displayed in the top-left corner when images are present and at least one filterable metadata key has values
+      - Shows a funnel icon; turns purple with a red badge when a filter is active
+      - Tapping opens a filter popover anchored to the top-right
+      - Popover lists "All images" and, for each filterable key, all unique values found across the images
+      - Selecting a value filters the slideshow to images where that key matches that value
+      - Only one filter active at a time; selecting a new value replaces the current one
+      - Selecting "All images" clears the filter and resets the carousel
+      - When a filter is active and no images match, shows "No images match the current filter"
+      - The slideshow pauses while the filter popover is open
     - Floating action button (FAB) displayed in the bottom-right corner when images are present
       - Tapping the FAB opens a read-only info popover for the currently displayed slide
       - The slideshow pauses on the current image while the popover is open
@@ -57,6 +66,11 @@ Pages:
       - Default Description: multiline text field used as a fallback description in the info popover
         - Shown in the popover when the current image has no individual description set
         - Defaults to empty string
+      - Filters section (id="filterable-keys-section"):
+        - Lists all unique metadata keys found across all images
+        - Each key has a checkbox; when checked the key's values are available as filters
+        - Checked keys are stored in settings.carousel.filterableMetadataKeys (string[])
+        - When no metadata keys exist across any image, displays a placeholder message
       - "Save & Exit" button: persists settings and returns to main page
       - "Reset to Defaults" button: resets settings and returns to main page
 
@@ -81,15 +95,19 @@ Pages:
           - Additional Metadata: dynamic key-value pairs
             - Existing pairs shown as: [key label] [value input] [− remove button]
             - Keys are read-only labels once set; remove and re-add to change a key
+            - Value inputs are free text and offer a dropdown of all unique values used
+              for the same key across all images (via HTML datalist)
             - Keys must be unique per image
             - Add new pair row: [key input] [value input] [+ add button]
-              - Key input is free text and also offers a dropdown of all key names
+              - Key input is free text and offers a dropdown of all key names
                 used across other images (via HTML datalist)
+              - Value input is free text and offers a dropdown of all unique values
+                used for the same key across all images (via HTML datalist)
               - Add triggered by clicking + or pressing Enter in either new-pair field
               - + button is disabled when key field is empty or key already exists on the image
-          - Save / Cancel buttons
+          - Save / Cancel buttons; Save persists changes immediately without navigating away
         - Delete button: removes image with a confirmation dialog
-      - "Save & Exit" button: persists image metadata and returns to main page
+      - Image order changes (drag-and-drop) are saved automatically
 
 Image Metadata Fields:
   - id: unique identifier (timestamp + random number)

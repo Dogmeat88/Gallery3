@@ -7,7 +7,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     textColor: '#ffffff',
     fontFamily: 'sans-serif',
     fontSize: 20,
-    defaultDescription: ''
+    defaultDescription: '',
+    filterableMetadataKeys: []
   }
 };
 

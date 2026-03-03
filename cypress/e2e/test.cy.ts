@@ -92,4 +92,14 @@ describe('Gallery App E2E Tests', () => {
     cy.visit('/settings')
     cy.get('#default-description').should('exist')
   })
+
+  it('Slideshow settings has a filters section', () => {
+    cy.visit('/settings')
+    cy.get('#filterable-keys-section').should('exist')
+  })
+
+  it('Filter FAB is hidden when no filterable keys have image values', () => {
+    cy.visit('/')
+    cy.get('.fab-filter').should('not.exist')
+  })
 })

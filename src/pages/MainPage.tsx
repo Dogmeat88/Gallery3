@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { IonPage, IonContent, useIonViewDidEnter } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { StatusBar } from '@capacitor/status-bar';
@@ -16,9 +16,45 @@ const MainPage: React.FC = () => {
   const currentIndex = useImageStore((state) => state.currentIndex);
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
   const defaultDescription = useSettingsStore((state) => state.settings.carousel.defaultDescription);
+  const filterableMetadataKeys = useSettingsStore((state) => state.settings.carousel.filterableMetadataKeys);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
-  const currentImage = images[currentIndex] ?? images[0] ?? null;
+  const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
+  const [activeFilter, setActiveFilter] = useState<{ key: string; value: string } | null>(null);
+
+  // Unique values with counts per filterable key
+  const filterOptions = useMemo(() => {
+    const opts: Record<string, { value: string; count: number }[]> = {};
+    for (const key of (filterableMetadataKeys ?? [])) {
+      const countMap = new Map<string, number>();
+      for (const img of images) {
+        const v = img.metadata?.[key];
+        if (v) countMap.set(v, (countMap.get(v) ?? 0) + 1);
+      }
+      if (countMap.size > 0) {
+        opts[key] = Array.from(countMap.entries())
+          .map(([value, count]) => ({ value, count }))
+          .sort((a, b) => a.value.localeCompare(b.value));
+      }
+    }
+    return opts;
+  }, [images, filterableMetadataKeys]);
+
+  const hasFilterOptions = Object.keys(filterOptions).length > 0;
+
+  const filteredImages = useMemo(() => {
+    if (!activeFilter) return images;
+    return images.filter(img => (img.metadata?.[activeFilter.key] ?? '') === activeFilter.value);
+  }, [images, activeFilter]);
+
+  const applyFilter = (filter: { key: string; value: string } | null) => {
+    setActiveFilter(filter);
+    setCurrentIndex(0);
+    setSlideshowKey(k => k + 1);
+    setFilterPopoverOpen(false);
+  };
+
+  const currentImage = filteredImages[currentIndex] ?? filteredImages[0] ?? null;
 
   // Remount carousel when returning to this page so autoplay restarts
   const [slideshowKey, setSlideshowKey] = useState(0);
@@ -108,7 +144,7 @@ const MainPage: React.FC = () => {
       {/* Hidden long-press zone for settings access (SET-01, SET-02) */}
       <div 
         className="long-press-zone"
-        style={{ pointerEvents: popoverOpen ? 'none' : 'auto' }}
+        style={{ pointerEvents: (popoverOpen || filterPopoverOpen) ? 'none' : 'auto' }}
         onTouchStart={handleLongPressStart}
         onTouchEnd={handleLongPressEnd}
         onTouchCancel={handleLongPressEnd}
@@ -150,18 +186,36 @@ const MainPage: React.FC = () => {
       </div>
       
       <IonContent fullscreen className="main-page-content">
-        {images.length > 0 ? (
-          <Carousel 
-            key={slideshowKey}
-            images={images}
-            onSlideChange={setCurrentIndex}
-            paused={popoverOpen}
-          />
-        ) : (
+        {images.length === 0 ? (
           <div className="empty-gallery">
             <p>No images in gallery</p>
             <p style={{fontSize: '12px', marginTop: '10px'}}>Loading: {isLoading ? 'Yes' : 'No'}</p>
           </div>
+        ) : filteredImages.length === 0 ? (
+          <div className="empty-gallery">
+            <p>No images match the current filter</p>
+          </div>
+        ) : (
+          <Carousel 
+            key={slideshowKey}
+            images={filteredImages}
+            onSlideChange={setCurrentIndex}
+            paused={popoverOpen || filterPopoverOpen}
+          />
+        )}
+
+        {/* FAB – filter button */}
+        {images.length > 0 && hasFilterOptions && (
+          <button
+            className={`fab-filter${activeFilter ? ' fab-filter-active' : ''}`}
+            onClick={() => setFilterPopoverOpen(true)}
+            aria-label="Filter images"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+              <path d="M4.25 5.61C6.27 8.2 10 13 10 13v6c0 .55.45 1 1 1h2c.55 0 1-.45 1-1v-6s3.72-4.8 5.74-7.39A.998.998 0 0 0 18.95 4H5.04a1 1 0 0 0-.79 1.61z"/>
+            </svg>
+            {activeFilter && <span className="fab-filter-badge">1</span>}
+          </button>
         )}
 
         {/* FAB – info button */}
@@ -205,6 +259,41 @@ const MainPage: React.FC = () => {
                     ))}
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        )}
+        {/* Filter popover */}
+        {filterPopoverOpen && (
+          <div className="filter-popover-backdrop" onClick={() => setFilterPopoverOpen(false)}>
+            <div className="filter-popover" onClick={(e) => e.stopPropagation()}>
+              <div className="filter-popover-header">
+                <span className="filter-popover-title">Filter by</span>
+                <button className="info-popover-close" onClick={() => setFilterPopoverOpen(false)}>&times;</button>
+              </div>
+              <div className="filter-popover-body">
+                <button
+                  className={`filter-option${activeFilter === null ? ' filter-option-active' : ''}`}
+                  onClick={() => applyFilter(null)}
+                >
+                  <span>All images</span>
+                  <span className="filter-option-count">{images.length}</span>
+                </button>
+                {Object.entries(filterOptions).map(([key, entries]) => (
+                  <div key={key} className="filter-group">
+                    <div className="filter-group-key">{key}</div>
+                    {entries.map(({ value, count }) => (
+                      <button
+                        key={value}
+                        className={`filter-option${activeFilter?.key === key && activeFilter?.value === value ? ' filter-option-active' : ''}`}
+                        onClick={() => applyFilter({ key, value })}
+                      >
+                        <span>{value}</span>
+                        <span className="filter-option-count">{count}</span>
+                      </button>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
