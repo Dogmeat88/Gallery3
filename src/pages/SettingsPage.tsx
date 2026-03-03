@@ -367,7 +367,7 @@ const SettingsPage: React.FC = () => {
         <IonToolbar>
           <IonSegment value={activeTab} onIonChange={e => setActiveTab(e.detail.value as SettingsTab)}>
             <IonSegmentButton value="carousel">
-              <IonLabel>Slideshow</IonLabel>
+              <IonLabel>General</IonLabel>
             </IonSegmentButton>
             <IonSegmentButton value="images">
               <IonLabel>Images</IonLabel>
@@ -381,7 +381,7 @@ const SettingsPage: React.FC = () => {
           {/* Carousel Settings Tab */}
           {activeTab === 'carousel' && (
             <div className="settings-section">
-              <h2>Slideshow Settings</h2>
+              <h2>General Settings</h2>
               
               <div className="settings-item">
                 <label htmlFor="speed-slider" className="settings-label">

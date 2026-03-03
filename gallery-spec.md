@@ -50,7 +50,7 @@ Pages:
     - Back arrow button (top-left) to return to the main page
     - Two tabs: "Slideshow" and "Images"
 
-    - Slideshow Tab
+    - General Tab
       - Slideshow speed slider: controls auto-advance delay from 1s to 10s (default 5s / 5000ms)
         - Displays current value in seconds (e.g. "5.0s")
         - Slider step size: 500ms

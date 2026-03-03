@@ -65,7 +65,7 @@
 /* FAB – info button */
 .fab-info {
   position: fixed;
-  bottom: 10%;
+  bottom: 28px;
   right: 28px;
   width: 52px;
   height: 52px;
