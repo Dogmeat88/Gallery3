@@ -43,7 +43,7 @@ Pages:
       - The slideshow pauses on the current image while the popover is open
       - The popover is full-screen with a 5% margin on all sides and a slightly transparent white background
       - The popover shows: artwork name (with inline "SOLD" badge if sold), price, description (image-specific if set, otherwise the slideshow default description if set), and any additional metadata key-value pairs
-      - A × close button in the top-right of the popover dismisses it and resumes the slideshow
+      - A circular FAB close button (×) at the top-right corner of the popover dismisses it and resumes the slideshow
       - Tapping outside the popover also dismisses it
 
   - Settings Page
