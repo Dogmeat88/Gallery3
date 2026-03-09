@@ -17,16 +17,16 @@ describe('Gallery App E2E Tests', () => {
     cy.contains('Gallery Settings').should('be.visible')
   })
 
-  it('Settings page has slideshow and images tabs', () => {
+  it('Settings page has general and images tabs', () => {
     cy.visit('/settings')
     cy.contains('Gallery Settings').should('be.visible')
-    cy.contains('Slideshow').should('be.visible')
+    cy.contains('General').should('be.visible')
     cy.contains('Images').should('be.visible')
   })
 
   it('Can adjust slideshow speed', () => {
     cy.visit('/settings')
-    // Verify speed slider exists on the Slideshow tab
+    // Verify speed slider exists on the General tab
     cy.get('#speed-slider').should('exist')
     // Try changing the value
     cy.get('#speed-slider').invoke('val', 5000).trigger('input')
@@ -88,12 +88,12 @@ describe('Gallery App E2E Tests', () => {
     cy.get('textarea.edit-textarea').should('exist')
   })
 
-  it('Slideshow settings has a default description textarea', () => {
+  it('General settings has a default description textarea', () => {
     cy.visit('/settings')
     cy.get('#default-description').should('exist')
   })
 
-  it('Slideshow settings has a filters section', () => {
+  it('General settings has a filters section', () => {
     cy.visit('/settings')
     cy.get('#filterable-keys-section').should('exist')
   })
