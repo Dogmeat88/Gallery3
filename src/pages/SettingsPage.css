@@ -5,7 +5,7 @@
 .settings-container {
   max-width: 800px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 20px 8px;
 }
 
 /* Landscape support: wider layout for tablets/landscape phones */
@@ -29,7 +29,7 @@
 .settings-section {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.98));
   border-radius: 16px;
-  padding: 24px;
+  padding: 16px 12px;
   margin-bottom: 20px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
@@ -181,10 +181,10 @@
 
 .image-item {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 12px;
-  padding: 12px;
+  padding: 8px;
   border: 2px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s;
   cursor: grab;
@@ -230,8 +230,8 @@
 
 .image-item-preview {
   position: relative;
-  width: 120px;
-  height: 120px;
+  width: 80px;
+  height: 80px;
   flex-shrink: 0;
   border-radius: 8px;
   overflow: hidden;
@@ -401,6 +401,17 @@
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.15);
   color: rgba(255, 255, 255, 1);
+}
+
+.btn-small.btn-secondary {
+  background: rgba(0, 0, 0, 0.06);
+  color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.btn-small.btn-secondary:hover {
+  background: rgba(0, 0, 0, 0.1);
+  color: rgba(0, 0, 0, 0.8);
 }
 
 .btn-small {
