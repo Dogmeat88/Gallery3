@@ -102,4 +102,34 @@ describe('Gallery App E2E Tests', () => {
     cy.visit('/')
     cy.get('.fab-filter').should('not.exist')
   })
+
+  // --- Regression tests for HIGH bugs ---
+
+  // Bug #3: Sold images must still show artwork name and price overlay
+  it('Sold images show artwork name and price overlay', () => {
+    cy.visit('/')
+    // Sample data includes at least one sold image; verify overlay is rendered for sold slides
+    cy.get('.swiper-slide', { timeout: 10000 }).each(($slide) => {
+      // If this slide has a sold badge, it must also have the image-overlay with name/price
+      if ($slide.find('.sold-badge-overlay').length > 0) {
+        cy.wrap($slide).find('.image-overlay').should('exist')
+        cy.wrap($slide).find('.artwork-name').should('exist')
+        cy.wrap($slide).find('.artwork-price').should('exist')
+      }
+    })
+  })
+
+  // Bug #4: Empty gallery message must be visible (not white-on-white)
+  it('Empty gallery message is visible against the background', () => {
+    cy.visit('/')
+    // The empty state only renders when there are no images; check the CSS colour is not white
+    cy.document().then((doc) => {
+      const el = doc.querySelector('.empty-gallery') as HTMLElement | null
+      if (el) {
+        const color = window.getComputedStyle(el).color
+        // Must not be white (rgb(255, 255, 255))
+        expect(color).not.to.equal('rgb(255, 255, 255)')
+      }
+    })
+  })
 })

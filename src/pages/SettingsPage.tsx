@@ -126,7 +126,7 @@ const SettingsPage: React.FC = () => {
   const saveImageEdit = async (id: string) => {
     updateImage(id, editForm);
     setEditingImageId(null);
-    await StorageService.saveImageMetadata(images);
+    await StorageService.saveImageMetadata(useImageStore.getState().images);
   };
   
   const cancelImageEdit = () => {
@@ -160,8 +160,19 @@ const SettingsPage: React.FC = () => {
   
   const handleDeleteImage = async (id: string) => {
     if (window.confirm('Are you sure you want to delete this image?')) {
+      const imageToDelete = images.find(img => img.id === id);
       removeImage(id);
-      await StorageService.saveImageMetadata(images);
+      if (imageToDelete) {
+        try {
+          await Filesystem.deleteFile({
+            path: `gallery/${imageToDelete.fileName}`,
+            directory: Directory.Data,
+          });
+        } catch (e) {
+          console.warn('Could not delete image file:', e);
+        }
+      }
+      await StorageService.saveImageMetadata(useImageStore.getState().images);
     }
   };
   
