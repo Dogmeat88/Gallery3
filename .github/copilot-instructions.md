@@ -4,6 +4,19 @@ These rules **must be followed every time** an agent implements a change, regard
 
 ---
 
+## Skills — Domain Knowledge
+
+Before implementing, read the relevant skill file for deep-dive reference:
+
+| Domain | When to use | File |
+|--------|-------------|------|
+| Gallery data model | Touching images, settings, stores, or filtering | `.github/skills/gallery-data/SKILL.md` |
+| Android build | Building APK, syncing Capacitor, deploying to emulator | `.github/skills/android-build/SKILL.md` |
+
+Scoped coding conventions are in `.github/instructions/` and apply automatically to files in `src/` and `cypress/`.
+
+---
+
 ## 1 — Update the Spec
 
 After every change, update `gallery-spec.md` to reflect the new or modified behaviour.
@@ -63,9 +76,22 @@ The app must launch successfully before the task is considered complete.
 
 ---
 
+## Post-Write Hook — Lint
+
+**After writing or editing any file under `src/` or `cypress/`**, immediately run:
+
+```bash
+npm run lint
+```
+
+Fix all errors before proceeding. Warnings may be left if they are pre-existing and unrelated to the current change.
+
+---
+
 ## Order of Operations (per task)
 
 1. Implement the change
-2. Update `gallery-spec.md`
-3. Update tests → run → confirm all pass
-4. Build → sync → assemble → install → launch on simulator
+2. **Run lint** (`npm run lint`) — fix any errors introduced
+3. Update `gallery-spec.md`
+4. Update tests → run → confirm all pass
+5. Build → sync → assemble → install → launch on simulator
