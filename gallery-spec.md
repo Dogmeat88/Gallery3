@@ -121,6 +121,28 @@ Image Metadata Fields:
   - description: optional multiline text description (shown in the info popover only, not in the carousel)
   - metadata: dynamic key-value pairs (Record<string, string>); keys unique per image; defaults to {}
 
+ZIP Import / Export (Images tab):
+  - Export ZIP button: packages all gallery images and a metadata.csv into a downloadable .zip
+    - CSV columns: fileName, name, price, sold, description, then one column per metadata key (sorted)
+    - Image files are included in the ZIP root, named by their internal fileName
+    - Compression: DEFLATE
+    - Export filename: gallery-export-YYYY-MM-DD.zip
+    - Button is disabled when the gallery is empty or export is in progress
+    - If any image file cannot be read, a warning is shown and those images are omitted from the ZIP
+    - On native (Android): ZIP is written to cache then the native share sheet is opened so the user can choose where to save it (Files, Drive, etc.)
+    - On web: shows a File System Access API save-file picker if available; falls back to anchor download
+    - If the user cancels the save picker, export is silently aborted (no error shown)
+  - Import ZIP button: accepts a .zip file and adds images to the gallery
+    - ZIP must contain a metadata.csv at the root; otherwise an error is shown
+    - CSV reserved columns (case-insensitive): fileName, name, price, sold, description
+    - Any additional columns are imported as image metadata key-value pairs
+    - sold column accepts: true/false, yes/no, 1/0
+    - Each row's fileName must match an image file in the ZIP root; missing files produce per-row errors
+    - Valid rows are processed and added to the gallery even if some rows have errors
+    - All imported images are resized to max 2048px (JPEG) before storage
+    - A result message is shown after import: number imported, number skipped, per-row error list
+    - Validation errors shown inline below the buttons (not as alerts)
+
 Data Persistence:
   - Settings and image metadata are saved to device storage via Capacitor Preferences
   - Image files are saved to the app's data directory under a "gallery/" folder

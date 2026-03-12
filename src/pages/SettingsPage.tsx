@@ -8,6 +8,8 @@ import { StorageService } from '../services/storageService';
 import { ImageMetadata } from '../types/Image';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
+import JSZip from 'jszip';
 import './SettingsPage.css';
 
 type SettingsTab = 'carousel' | 'images';
@@ -42,7 +44,11 @@ const SettingsPage: React.FC = () => {
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const [touchCurrentIndex, setTouchCurrentIndex] = useState<number | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const zipImportRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<{ type: 'success' | 'error' | 'warning'; message: string; errors?: string[] } | null>(null);
 
   // Collect all unique metadata keys used across all images (for datalist suggestions)
   // Includes keys from the form being edited so the current image's own keys appear too
@@ -365,7 +371,280 @@ const SettingsPage: React.FC = () => {
       img.src = base64Str;
     });
   };
-  
+
+  // === ZIP Import / Export helpers ===
+
+  const escapeCsv = (val: string): string => {
+    if (val.includes(',') || val.includes('"') || val.includes('\n') || val.includes('\r')) {
+      return `"${val.replace(/"/g, '""')}"`;
+    }
+    return val;
+  };
+
+  const generateCsv = (imgs: ImageMetadata[]): string => {
+    const metaKeys = Array.from(new Set(imgs.flatMap(img => Object.keys(img.metadata ?? {})))).sort();
+    const headers = ['fileName', 'name', 'price', 'sold', 'description', ...metaKeys];
+    const rows = imgs.map(img =>
+      [img.fileName, img.name, img.price, img.sold ? 'true' : 'false', img.description ?? '', ...metaKeys.map(k => img.metadata?.[k] ?? '')]
+        .map(escapeCsv).join(',')
+    );
+    return [headers.join(','), ...rows].join('\r\n');
+  };
+
+  const parseCsv = (text: string): Record<string, string>[] => {
+    const tokens: string[][] = [];
+    let current = '';
+    let inQuotes = false;
+    let currentRow: string[] = [];
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { current += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { current += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { currentRow.push(current); current = ''; }
+        else if (ch === '\r' && next === '\n') { currentRow.push(current); current = ''; tokens.push(currentRow); currentRow = []; i++; }
+        else if (ch === '\n') { currentRow.push(current); current = ''; tokens.push(currentRow); currentRow = []; }
+        else { current += ch; }
+      }
+    }
+    if (current !== '' || currentRow.length > 0) { currentRow.push(current); tokens.push(currentRow); }
+    if (tokens.length < 2) return [];
+    const RESERVED_MAP: Record<string, string> = { filename: 'fileName', name: 'name', price: 'price', sold: 'sold', description: 'description' };
+    const headers = tokens[0].map(h => { const lo = h.trim().toLowerCase(); return RESERVED_MAP[lo] ?? h.trim(); });
+    return tokens.slice(1).filter(row => row.some(v => v.trim() !== '')).map(row => {
+      const obj: Record<string, string> = {};
+      headers.forEach((h, idx) => { obj[h] = (row[idx] ?? '').trim(); });
+      return obj;
+    });
+  };
+
+  const rowToMetadata = (row: Record<string, string>): Record<string, string> => {
+    const reserved = new Set(['fileName', 'name', 'price', 'sold', 'description']);
+    const result: Record<string, string> = {};
+    for (const [key, value] of Object.entries(row)) {
+      if (!reserved.has(key) && value !== '') result[key] = value;
+    }
+    return result;
+  };
+
+  const getMimeType = (fileName: string): string => {
+    const ext = fileName.split('.').pop()?.toLowerCase() ?? '';
+    const map: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif', webp: 'image/webp' };
+    return map[ext] ?? 'image/jpeg';
+  };
+
+  const handleExportZip = async () => {
+    setExporting(true);
+    setImportResult(null);
+    try {
+      const zip = new JSZip();
+      zip.file('metadata.csv', generateCsv(images));
+
+      let missingFiles = 0;
+      for (const image of images) {
+        try {
+          const { data } = await Filesystem.readFile({
+            path: `gallery/${image.fileName}`,
+            directory: Directory.Data,
+          });
+          zip.file(image.fileName, data as string, { base64: true });
+        } catch {
+          missingFiles++;
+          console.warn(`Export: could not read file for "${image.name}"`);
+        }
+      }
+
+      const fileName = `gallery-export-${new Date().toISOString().slice(0, 10)}.zip`;
+
+      if (Capacitor.isNativePlatform()) {
+        // Generate directly as base64 — avoids the btoa/spread stack-overflow problem
+        const base64 = await zip.generateAsync({ type: 'base64', compression: 'DEFLATE' });
+
+        // Write to app-scoped external storage (visible via Files app and USB, no permissions needed)
+        const writeResult = await Filesystem.writeFile({
+          path: fileName,
+          data: base64,
+          directory: Directory.External,
+        });
+        // Use files[] array — exposes Drive, Gmail, and file-manager targets on real devices
+        await Share.share({
+          title: fileName,
+          files: [writeResult.uri],
+          dialogTitle: 'Save or share your gallery export',
+        });
+      } else {
+        const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+        // Web: try File System Access API (save dialog), fall back to anchor download
+        const showSavePicker = (window as Window & { showSaveFilePicker?: (opts: unknown) => Promise<FileSystemFileHandle> }).showSaveFilePicker;
+        if (typeof showSavePicker === 'function') {
+          try {
+            const handle = await showSavePicker({
+              suggestedName: fileName,
+              types: [{ description: 'ZIP archive', accept: { 'application/zip': ['.zip'] } }],
+            });
+            const writable = await handle.createWritable();
+            await writable.write(blob);
+            await writable.close();
+          } catch (err) {
+            // User cancelled the picker — treat as no-op
+            if (err instanceof Error && err.name === 'AbortError') {
+              setExporting(false);
+              return;
+            }
+            throw err;
+          }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+      }
+
+      if (missingFiles > 0) {
+        setImportResult({ type: 'warning', message: `Export complete — ${missingFiles} image file${missingFiles !== 1 ? 's' : ''} could not be read and were omitted.` });
+      }
+    } catch (err) {
+      console.error('Export failed:', err);
+      setImportResult({ type: 'error', message: 'Export failed. Please try again.' });
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const handleImportZip = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+    setImportResult(null);
+
+    try {
+      let zip: JSZip;
+      try {
+        zip = await JSZip.loadAsync(file);
+      } catch {
+        setImportResult({ type: 'error', message: 'Could not open the ZIP file. Make sure it is a valid .zip archive.' });
+        return;
+      }
+
+      const csvEntry = zip.file('metadata.csv');
+      if (!csvEntry) {
+        setImportResult({ type: 'error', message: 'No metadata.csv found in the ZIP. The archive must contain a metadata.csv in its root.' });
+        return;
+      }
+
+      const csvText = await csvEntry.async('string');
+      const rows = parseCsv(csvText);
+
+      if (rows.length === 0) {
+        setImportResult({ type: 'error', message: 'metadata.csv contains no data rows. Add at least one image row below the header line.' });
+        return;
+      }
+      if (!('fileName' in rows[0])) {
+        setImportResult({ type: 'error', message: 'metadata.csv is missing a "fileName" column. This column is required to match rows to image files in the ZIP.' });
+        return;
+      }
+      if (!('name' in rows[0])) {
+        setImportResult({ type: 'error', message: 'metadata.csv is missing a "name" column. This column is required for artwork names.' });
+        return;
+      }
+
+      const rowErrors: string[] = [];
+      const validRows: typeof rows = [];
+
+      rows.forEach((row, i) => {
+        const label = `Row ${i + 2}`;
+        if (!row['fileName']) { rowErrors.push(`${label} ("${row['name'] || '?'}"): fileName is empty.`); return; }
+        if (!row['name']) { rowErrors.push(`${label}: name is empty.`); return; }
+        if (!zip.file(row['fileName'])) { rowErrors.push(`${label} ("${row['name']}"): file "${row['fileName']}" not found in ZIP.`); return; }
+        validRows.push(row);
+      });
+
+      if (validRows.length === 0) {
+        setImportResult({ type: 'error', message: 'No valid rows found. Fix the errors below and try again:', errors: rowErrors });
+        return;
+      }
+
+      try {
+        await Filesystem.mkdir({ path: 'gallery', directory: Directory.Data, recursive: true });
+      } catch { /* already exists */ }
+
+      let imported = 0;
+      const processErrors: string[] = [];
+
+      for (const row of validRows) {
+        const srcFileName = row['fileName'];
+        try {
+          const zipEntry = zip.file(srcFileName)!;
+          const base64Data = await zipEntry.async('base64');
+          const dataUrl = `data:${getMimeType(srcFileName)};base64,${base64Data}`;
+          const resizedBase64 = await resizeImage(dataUrl, 2048);
+          const base64Only = resizedBase64.split(',')[1] || resizedBase64;
+
+          const ts = Date.now() + Math.random();
+          const safeName = srcFileName.replace(/[^a-zA-Z0-9.]/g, '_');
+          const newFileName = `gallery-${ts}-${safeName}`;
+
+          const result = await Filesystem.writeFile({
+            path: `gallery/${newFileName}`,
+            data: base64Only,
+            directory: Directory.Data,
+          });
+
+          const webviewUri = Capacitor.convertFileSrc(result.uri);
+          const currentImgs = useImageStore.getState().images;
+          const sold = ['true', 'yes', '1'].includes((row['sold'] ?? '').toLowerCase());
+
+          const newImage: ImageMetadata = {
+            id: `img-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+            name: row['name'],
+            price: row['price'] || 'Price on request',
+            sold,
+            description: row['description'] ?? '',
+            order: currentImgs.length,
+            fileName: newFileName,
+            uri: webviewUri,
+            createdAt: Date.now(),
+            metadata: rowToMetadata(row),
+          };
+
+          useImageStore.getState().addImage(newImage);
+          imported++;
+          await new Promise(r => setTimeout(r, 5));
+        } catch (err) {
+          console.error(`Import error for "${row['name']}":`, err);
+          processErrors.push(`"${row['name']}": failed to process image file.`);
+        }
+      }
+
+      await StorageService.saveImageMetadata(useImageStore.getState().images);
+
+      const allErrors = [...rowErrors, ...processErrors];
+      const parts = [`${imported} image${imported !== 1 ? 's' : ''} imported`];
+      if (allErrors.length > 0) parts.push(`${allErrors.length} skipped`);
+      setImportResult({
+        type: imported > 0 ? 'success' : 'warning',
+        message: parts.join(', ') + (imported > 0 ? ' successfully.' : '.'),
+        errors: allErrors.length > 0 ? allErrors : undefined,
+      });
+    } catch (err) {
+      console.error('Import failed:', err);
+      setImportResult({ type: 'error', message: 'Import failed unexpectedly. Please check your ZIP file and try again.' });
+    } finally {
+      setImporting(false);
+      if (zipImportRef.current) zipImportRef.current.value = '';
+    }
+  };
+
   return (
     <IonPage>
       <IonHeader>
@@ -587,6 +866,13 @@ const SettingsPage: React.FC = () => {
                 style={{ display: 'none' }}
                 onChange={handleFileSelect}
               />
+              <input
+                ref={zipImportRef}
+                type="file"
+                accept=".zip"
+                style={{ display: 'none' }}
+                onChange={handleImportZip}
+              />
               
               <button 
                 onClick={handleUploadClick} 
@@ -595,6 +881,41 @@ const SettingsPage: React.FC = () => {
               >
                 {uploading ? 'Uploading...' : '+ Add New Images'}
               </button>
+
+              <div className="import-export-section">
+                <p className="settings-label import-export-label">Import / Export</p>
+                <p className="settings-description">
+                  Export all images and metadata as a ZIP, or import from a ZIP containing a <code>metadata.csv</code> and image files.
+                </p>
+                <div className="import-export-actions">
+                  <button
+                    data-testid="export-zip-btn"
+                    onClick={handleExportZip}
+                    className="btn-io btn-io-export"
+                    disabled={exporting || images.length === 0}
+                  >
+                    {exporting ? 'Exporting…' : '↓ Export ZIP'}
+                  </button>
+                  <button
+                    data-testid="import-zip-btn"
+                    onClick={() => zipImportRef.current?.click()}
+                    className="btn-io btn-io-import"
+                    disabled={importing}
+                  >
+                    {importing ? 'Importing…' : '↑ Import ZIP'}
+                  </button>
+                </div>
+                {importResult && (
+                  <div className={`import-result import-result--${importResult.type}`} data-testid="import-result">
+                    <span>{importResult.message}</span>
+                    {importResult.errors && importResult.errors.length > 0 && (
+                      <ul className="import-result-errors">
+                        {importResult.errors.map((err, i) => <li key={i}>{err}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                )}
+              </div>
               
               <div className="image-list">
                 {images.map((image, index) => (

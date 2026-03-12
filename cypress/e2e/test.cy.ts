@@ -44,6 +44,26 @@ describe('Gallery App E2E Tests', () => {
     cy.contains('Add New Images').should('be.visible')
   })
 
+  it('Images tab shows Export ZIP and Import ZIP buttons', () => {
+    cy.visit('/settings')
+    cy.get('ion-segment-button[value="images"]').click()
+    cy.get('[data-testid="export-zip-btn"]').should('exist')
+    cy.get('[data-testid="import-zip-btn"]').should('exist')
+  })
+
+  it('Export ZIP button is enabled when gallery has images', () => {
+    cy.visit('/settings')
+    cy.get('ion-segment-button[value="images"]').click()
+    // Sample data always loads images, so the export button should be enabled
+    cy.get('[data-testid="export-zip-btn"]').should('not.be.disabled')
+  })
+
+  it('Import ZIP button is enabled', () => {
+    cy.visit('/settings')
+    cy.get('ion-segment-button[value="images"]').click()
+    cy.get('[data-testid="import-zip-btn"]').should('not.be.disabled')
+  })
+
   it('Main page has long press zone for navigation', () => {
     cy.visit('/')
     // Check that long press zone exists
