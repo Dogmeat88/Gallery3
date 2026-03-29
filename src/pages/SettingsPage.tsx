@@ -28,6 +28,7 @@ const SettingsPage: React.FC = () => {
   const updateDefaultDescription = useSettingsStore((state) => state.updateDefaultDescription);
   const updateFilterableMetadataKeys = useSettingsStore((state) => state.updateFilterableMetadataKeys);
   const updateRotate = useSettingsStore((state) => state.updateRotate);
+  const updateResumeDelay = useSettingsStore((state) => state.updateResumeDelay);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -712,7 +713,28 @@ const SettingsPage: React.FC = () => {
                   <span className="label-max">10s</span>
                 </div>
               </div>
-              
+
+              <div className="settings-item">
+                <label htmlFor="resume-delay-select" className="settings-label">
+                  Resume After Interaction
+                </label>
+                <p className="settings-description">
+                  How long to wait before auto-advancing resumes after a manual swipe
+                </p>
+                <select
+                  id="resume-delay-select"
+                  value={settings.carousel.resumeDelay}
+                  onChange={(e) => updateResumeDelay(parseInt(e.target.value, 10))}
+                  className="font-select"
+                  data-testid="resume-delay-select"
+                >
+                  <option value={0}>Immediately</option>
+                  <option value={30000}>30 seconds</option>
+                  <option value={60000}>1 minute</option>
+                  <option value={300000}>5 minutes</option>
+                </select>
+              </div>
+
               <div className="settings-item">
                 <label htmlFor="rotate-toggle" className="settings-label">
                   Screen Rotation

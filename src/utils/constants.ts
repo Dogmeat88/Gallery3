@@ -9,7 +9,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     fontSize: 20,
     defaultDescription: '',
     filterableMetadataKeys: [],
-    rotate: true
+    rotate: true,
+    resumeDelay: 0
   }
 };
 

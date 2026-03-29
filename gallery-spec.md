@@ -54,6 +54,10 @@ Pages:
       - Slideshow speed slider: controls auto-advance delay from 1s to 10s (default 5s / 5000ms)
         - Displays current value in seconds (e.g. "5.0s")
         - Slider step size: 500ms
+      - Resume After Interaction selector: how long to wait before auto-advance resumes after a manual swipe (default: Immediately)
+        - Options: Immediately (0), 30 seconds, 1 minute, 5 minutes
+        - When set to Immediately, auto-advance is never paused by user interaction
+        - When set to any other value, auto-advance pauses on swipe and resumes after the chosen delay
       - Screen Rotation toggle: controls whether the screen auto-rotates with the phone (default: enabled)
         - When enabled: screen follows the physical device orientation
         - When disabled: screen is locked to portrait regardless of phone rotation

@@ -15,7 +15,9 @@ interface CarouselProps {
 
 const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange, paused = false }) => {
   const swiperRef = useRef<SwiperType | null>(null);
+  const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const carouselSpeed = useSettingsStore((state) => state.settings.carousel.speed);
+  const resumeDelay = useSettingsStore((state) => state.settings.carousel.resumeDelay);
   const backgroundColor = useSettingsStore((state) => state.settings.carousel.backgroundColor);
   const textColor = useSettingsStore((state) => state.settings.carousel.textColor);
   const fontFamily = useSettingsStore((state) => state.settings.carousel.fontFamily);
@@ -25,28 +27,49 @@ const Carousel: React.FC<CarouselProps> = ({ images, onSlideChange, paused = fal
     const swiper = swiperRef.current;
     if (!swiper) return;
     if (paused) {
+      if (resumeTimerRef.current) {
+        clearTimeout(resumeTimerRef.current);
+        resumeTimerRef.current = null;
+      }
       swiper.autoplay?.stop();
     } else {
       swiper.autoplay?.start();
     }
   }, [paused]);
 
+  // Clean up resume timer on unmount
+  useEffect(() => {
+    return () => {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+    };
+  }, []);
+
   const handleSlideChange = (swiper: SwiperType) => {
     onSlideChange?.(swiper.realIndex);
+  };
+
+  const handleTouchEnd = () => {
+    if (resumeDelay > 0 && !paused) {
+      if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current);
+      resumeTimerRef.current = setTimeout(() => {
+        swiperRef.current?.autoplay?.start();
+      }, resumeDelay);
+    }
   };
   
   return (
     <Swiper
       modules={[Autoplay]}
       autoplay={{
-        delay: carouselSpeed,  // Use speed from settings
-        disableOnInteraction: false
+        delay: carouselSpeed,
+        disableOnInteraction: resumeDelay > 0
       }}
       loop={images.length > 1}
       virtual={false}  // Virtual scrolling disabled due to rendering issues with images
       speed={600}  // Transition duration
       onSwiper={(swiper) => { swiperRef.current = swiper; }}
       onSlideChange={handleSlideChange}
+      onTouchEnd={resumeDelay > 0 ? handleTouchEnd : undefined}
       className="full-screen-swiper"
     >
       {images.map((image, index) => (

@@ -7,6 +7,7 @@ export interface CarouselSettings {
   defaultDescription: string; // Fallback description shown in popover when image has no own description
   filterableMetadataKeys: string[]; // Metadata keys whose values can be used as filters
   rotate: boolean;              // Whether the carousel auto-advances (default true)
+  resumeDelay: number;          // ms to wait after user interaction before autoplay resumes (default 0 = immediate)
 }
 
 export interface AppSettings {

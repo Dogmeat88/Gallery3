@@ -132,6 +132,20 @@ describe('Gallery App E2E Tests', () => {
     cy.get('[data-testid="rotate-toggle"]').should('be.checked')
   })
 
+  it('General settings has a resume-after-interaction selector defaulting to Immediately', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="resume-delay-select"]').should('exist').and('have.value', '0')
+  })
+
+  it('Resume-after-interaction selector has all four options', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="resume-delay-select"] option').should('have.length', 4)
+    cy.get('[data-testid="resume-delay-select"]').select('30000').should('have.value', '30000')
+    cy.get('[data-testid="resume-delay-select"]').select('60000').should('have.value', '60000')
+    cy.get('[data-testid="resume-delay-select"]').select('300000').should('have.value', '300000')
+    cy.get('[data-testid="resume-delay-select"]').select('0').should('have.value', '0')
+  })
+
   it('Filter FAB is hidden when no filterable keys have image values', () => {
     cy.visit('/')
     cy.get('.fab-filter').should('not.exist')
