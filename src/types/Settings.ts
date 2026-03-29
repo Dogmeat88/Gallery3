@@ -8,6 +8,7 @@ export interface CarouselSettings {
   filterableMetadataKeys: string[]; // Metadata keys whose values can be used as filters
   rotate: boolean;              // Whether the carousel auto-advances (default true)
   resumeDelay: number;          // ms to wait after user interaction before autoplay resumes (default 0 = immediate)
+  allowDescriptionEdit: boolean; // Whether the description in the info popover is editable (default false)
 }
 
 export interface AppSettings {

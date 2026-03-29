@@ -180,4 +180,26 @@ describe('Gallery App E2E Tests', () => {
       }
     })
   })
+
+  it('General settings has an editable description toggle defaulting to disabled', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="allow-description-edit-toggle"]').should('exist').and('not.be.checked')
+  })
+
+  it('Info popover shows read-only description when editable description is disabled', () => {
+    cy.visit('/')
+    cy.get('.fab-info', { timeout: 10000 }).click()
+    cy.get('.info-popover').should('be.visible')
+    cy.get('[data-testid="description-edit-textarea"]').should('not.exist')
+  })
+
+  it('Info popover shows editable textarea when editable description is enabled', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="allow-description-edit-toggle"]').check()
+    cy.contains('Save & Exit').click()
+    // App navigates back after save; wait for the info FAB on the main page
+    cy.get('.fab-info', { timeout: 10000 }).click()
+    cy.get('.info-popover').should('be.visible')
+    cy.get('[data-testid="description-edit-textarea"]').should('exist')
+  })
 })

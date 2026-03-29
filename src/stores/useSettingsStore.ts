@@ -16,6 +16,7 @@ interface SettingsState {
   updateFilterableMetadataKeys: (filterableMetadataKeys: string[]) => void;
   updateRotate: (rotate: boolean) => void;
   updateResumeDelay: (resumeDelay: number) => void;
+  updateAllowDescriptionEdit: (allowDescriptionEdit: boolean) => void;
   resetToDefaults: () => void;
 }
 
@@ -84,6 +85,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     settings: {
       ...state.settings,
       carousel: { ...state.settings.carousel, resumeDelay }
+    }
+  })),
+
+  updateAllowDescriptionEdit: (allowDescriptionEdit) => set((state) => ({
+    settings: {
+      ...state.settings,
+      carousel: { ...state.settings.carousel, allowDescriptionEdit }
     }
   })),
 

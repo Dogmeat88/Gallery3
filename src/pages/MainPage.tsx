@@ -8,6 +8,7 @@ import { Capacitor } from '@capacitor/core';
 import Carousel from '../components/Carousel';
 import { useImageStore } from '../stores/useImageStore';
 import { useSettingsStore } from '../stores/useSettingsStore';
+import { StorageService } from '../services/storageService';
 import './MainPage.css';
 
 const MainPage: React.FC = () => {
@@ -16,13 +17,16 @@ const MainPage: React.FC = () => {
   const isLoading = useImageStore((state) => state.isLoading);
   const currentIndex = useImageStore((state) => state.currentIndex);
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
+  const updateImage = useImageStore((state) => state.updateImage);
   const defaultDescription = useSettingsStore((state) => state.settings.carousel.defaultDescription);
   const filterableMetadataKeys = useSettingsStore((state) => state.settings.carousel.filterableMetadataKeys);
   const rotate = useSettingsStore((state) => state.settings.carousel.rotate);
+  const allowDescriptionEdit = useSettingsStore((state) => state.settings.carousel.allowDescriptionEdit);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
   const [activeFilter, setActiveFilter] = useState<{ key: string; value: string } | null>(null);
+  const [descriptionEdit, setDescriptionEdit] = useState('');
 
   // Unique values with counts per filterable key
   const filterOptions = useMemo(() => {
@@ -57,6 +61,19 @@ const MainPage: React.FC = () => {
   };
 
   const currentImage = filteredImages[currentIndex] ?? filteredImages[0] ?? null;
+
+  // Sync description edit state when popover opens or the current image changes
+  useEffect(() => {
+    if (popoverOpen && currentImage) {
+      setDescriptionEdit(currentImage.description ?? '');
+    }
+  }, [popoverOpen, currentImage]);
+
+  const handleSaveDescription = async () => {
+    if (!currentImage) return;
+    updateImage(currentImage.id, { description: descriptionEdit });
+    await StorageService.saveImageMetadata(useImageStore.getState().images);
+  };
 
   // Remount carousel when returning to this page so autoplay restarts
   const [slideshowKey, setSlideshowKey] = useState(0);
@@ -264,8 +281,30 @@ const MainPage: React.FC = () => {
                   {currentImage.sold && <span className="info-popover-sold-badge">SOLD</span>}
                 </div>
                 <p className="info-popover-price">{currentImage.price}</p>
-                {(currentImage.description || defaultDescription) && (
-                  <p className="info-popover-description">{currentImage.description || defaultDescription}</p>
+                {allowDescriptionEdit ? (
+                  <div className="info-popover-description-edit">
+                    <textarea
+                      className="info-popover-description-textarea"
+                      value={descriptionEdit}
+                      onChange={(e) => setDescriptionEdit(e.target.value)}
+                      placeholder={defaultDescription || 'Add a description…'}
+                      rows={4}
+                      data-testid="description-edit-textarea"
+                    />
+                    {descriptionEdit !== (currentImage.description ?? '') && (
+                      <button
+                        className="info-popover-save-btn"
+                        onClick={handleSaveDescription}
+                        data-testid="description-save-btn"
+                      >
+                        Save
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  (currentImage.description || defaultDescription) && (
+                    <p className="info-popover-description">{currentImage.description || defaultDescription}</p>
+                  )
                 )}
                 {Object.keys(currentImage.metadata ?? {}).length > 0 && (
                   <div className="info-popover-meta">

@@ -10,7 +10,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     defaultDescription: '',
     filterableMetadataKeys: [],
     rotate: true,
-    resumeDelay: 0
+    resumeDelay: 0,
+    allowDescriptionEdit: false
   }
 };
 

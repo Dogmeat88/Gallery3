@@ -74,6 +74,10 @@ Pages:
       - Default Description: multiline text field used as a fallback description in the info popover
         - Shown in the popover when the current image has no individual description set
         - Defaults to empty string
+      - Editable Description toggle: controls whether the description in the info panel is editable (default: disabled)
+        - When enabled: the info popover shows a textarea pre-filled with the image's own description (empty if none)
+        - A "Save" button appears when the textarea content differs from the saved description; tapping it persists the change
+        - When disabled: the description is read-only text (existing behaviour)
       - Filters section (id="filterable-keys-section"):
         - Lists all unique metadata keys found across all images
         - Each key has a checkbox; when checked the key's values are available as filters
