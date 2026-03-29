@@ -574,6 +574,15 @@ const SettingsPage: React.FC = () => {
         return;
       }
 
+      // Delete existing image files then clear the store
+      const existingImages = useImageStore.getState().images;
+      for (const img of existingImages) {
+        try {
+          await Filesystem.deleteFile({ path: `gallery/${img.fileName}`, directory: Directory.Data });
+        } catch { /* file may already be missing */ }
+      }
+      useImageStore.getState().setImages([]);
+
       try {
         await Filesystem.mkdir({ path: 'gallery', directory: Directory.Data, recursive: true });
       } catch { /* already exists */ }
