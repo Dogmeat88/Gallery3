@@ -54,6 +54,10 @@ Pages:
       - Slideshow speed slider: controls auto-advance delay from 1s to 10s (default 5s / 5000ms)
         - Displays current value in seconds (e.g. "5.0s")
         - Slider step size: 500ms
+      - Screen Rotation toggle: controls whether the screen auto-rotates with the phone (default: enabled)
+        - When enabled: screen follows the physical device orientation
+        - When disabled: screen is locked to portrait regardless of phone rotation
+        - Lock is applied on the main (carousel) page only; unlocked when navigating away
       - Background colour picker: sets the background colour shown behind images (default #ffffff)
         - Displays the selected hex value alongside the colour swatch
       - Text colour picker: sets the colour of artwork name and price overlay text (default #ffffff)

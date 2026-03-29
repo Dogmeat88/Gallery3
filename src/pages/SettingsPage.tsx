@@ -27,6 +27,7 @@ const SettingsPage: React.FC = () => {
   const updateFontSize = useSettingsStore((state) => state.updateFontSize);
   const updateDefaultDescription = useSettingsStore((state) => state.updateDefaultDescription);
   const updateFilterableMetadataKeys = useSettingsStore((state) => state.updateFilterableMetadataKeys);
+  const updateRotate = useSettingsStore((state) => state.updateRotate);
   const resetToDefaults = useSettingsStore((state) => state.resetToDefaults);
   
   // Image store
@@ -712,6 +713,26 @@ const SettingsPage: React.FC = () => {
                 </div>
               </div>
               
+              <div className="settings-item">
+                <label htmlFor="rotate-toggle" className="settings-label">
+                  Screen Rotation
+                </label>
+                <p className="settings-description">
+                  Allow the screen to rotate with the phone. When disabled, the display is locked to portrait.
+                </p>
+                <label className="toggle-label">
+                  <input
+                    id="rotate-toggle"
+                    type="checkbox"
+                    checked={settings.carousel.rotate}
+                    onChange={(e) => updateRotate(e.target.checked)}
+                    className="toggle-checkbox"
+                    data-testid="rotate-toggle"
+                  />
+                  <span className="toggle-text">{settings.carousel.rotate ? 'Enabled' : 'Disabled (locked to portrait)'}</span>
+                </label>
+              </div>
+
               <div className="settings-item">
                 <label htmlFor="bg-color-picker" className="settings-label">
                   Background Colour

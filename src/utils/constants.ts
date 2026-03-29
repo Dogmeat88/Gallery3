@@ -8,7 +8,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
     fontFamily: 'sans-serif',
     fontSize: 20,
     defaultDescription: '',
-    filterableMetadataKeys: []
+    filterableMetadataKeys: [],
+    rotate: true
   }
 };
 

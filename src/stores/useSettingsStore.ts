@@ -14,6 +14,7 @@ interface SettingsState {
   updateFontSize: (fontSize: number) => void;
   updateDefaultDescription: (defaultDescription: string) => void;
   updateFilterableMetadataKeys: (filterableMetadataKeys: string[]) => void;
+  updateRotate: (rotate: boolean) => void;
   resetToDefaults: () => void;
 }
 
@@ -68,6 +69,13 @@ export const useSettingsStore = create<SettingsState>((set) => ({
     settings: {
       ...state.settings,
       carousel: { ...state.settings.carousel, filterableMetadataKeys }
+    }
+  })),
+
+  updateRotate: (rotate) => set((state) => ({
+    settings: {
+      ...state.settings,
+      carousel: { ...state.settings.carousel, rotate }
     }
   })),
 

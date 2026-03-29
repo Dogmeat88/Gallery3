@@ -118,6 +118,20 @@ describe('Gallery App E2E Tests', () => {
     cy.get('#filterable-keys-section').should('exist')
   })
 
+  it('General settings has a screen rotation toggle defaulting to enabled', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="rotate-toggle"]').should('exist').and('be.checked')
+  })
+
+  it('Screen rotation toggle can be disabled and re-enabled', () => {
+    cy.visit('/settings')
+    cy.get('[data-testid="rotate-toggle"]').should('be.checked')
+    cy.get('[data-testid="rotate-toggle"]').uncheck()
+    cy.get('[data-testid="rotate-toggle"]').should('not.be.checked')
+    cy.get('[data-testid="rotate-toggle"]').check()
+    cy.get('[data-testid="rotate-toggle"]').should('be.checked')
+  })
+
   it('Filter FAB is hidden when no filterable keys have image values', () => {
     cy.visit('/')
     cy.get('.fab-filter').should('not.exist')

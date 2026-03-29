@@ -3,6 +3,7 @@ import { IonPage, IonContent, useIonViewDidEnter } from '@ionic/react';
 import { useHistory } from 'react-router-dom';
 import { StatusBar } from '@capacitor/status-bar';
 import { KeepAwake } from '@capacitor-community/keep-awake';
+import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { Capacitor } from '@capacitor/core';
 import Carousel from '../components/Carousel';
 import { useImageStore } from '../stores/useImageStore';
@@ -17,6 +18,7 @@ const MainPage: React.FC = () => {
   const setCurrentIndex = useImageStore((state) => state.setCurrentIndex);
   const defaultDescription = useSettingsStore((state) => state.settings.carousel.defaultDescription);
   const filterableMetadataKeys = useSettingsStore((state) => state.settings.carousel.filterableMetadataKeys);
+  const rotate = useSettingsStore((state) => state.settings.carousel.rotate);
 
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [filterPopoverOpen, setFilterPopoverOpen] = useState(false);
@@ -123,6 +125,17 @@ const MainPage: React.FC = () => {
       KeepAwake.keepAwake().catch(err => {
         console.warn('KeepAwake failed:', err);
       });
+
+      // Lock orientation to portrait when rotate is disabled
+      if (!rotate) {
+        ScreenOrientation.lock({ orientation: 'portrait' }).catch(err => {
+          console.warn('ScreenOrientation lock failed:', err);
+        });
+      } else {
+        ScreenOrientation.unlock().catch(err => {
+          console.warn('ScreenOrientation unlock failed:', err);
+        });
+      }
     }
     
     // Cleanup: Restore normal behavior when leaving MainPage
@@ -135,9 +148,14 @@ const MainPage: React.FC = () => {
         KeepAwake.allowSleep().catch(err => {
           console.warn('KeepAwake allowSleep failed:', err);
         });
+
+        // Always restore free rotation when leaving MainPage
+        ScreenOrientation.unlock().catch(err => {
+          console.warn('ScreenOrientation unlock failed:', err);
+        });
       }
     };
-  }, []);
+  }, [rotate]);
   
   return (
     <IonPage>
